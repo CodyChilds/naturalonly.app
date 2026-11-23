@@ -7,7 +7,8 @@
 import assert from 'node:assert/strict';
 import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll,
   adsPage, countLine, appSearchLink, fiberGridHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
-  appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION } from './build-site.mjs';
+  appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION,
+  ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS } from './build-site.mjs';
 import { readFileSync } from 'node:fs';
 
 let passed = 0, failed = 0;
@@ -271,7 +272,7 @@ test('GTM: both snippets, once each, at the top of <head> and right after <body>
   const page = '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="UTF-8">\n</head>\n<body class="x">\n  <header class="page-head"></header>\n</body>\n</html>';
   const out = withGtm(page);
   assert.equal(out.split(GTM_ID).length - 1, 2, 'the script and the noscript iframe');
-  assert.ok(out.includes(`<head>\n  ${GTM_HEAD}\n  ${GTAG_HEAD}\n  <meta charset`), 'first thing in <head>, the Google tag right after');
+  assert.ok(out.includes(`<head>\n  ${GTM_HEAD}\n  ${GTAG_HEAD}\n  ${ATTRIBUTION_HEAD}\n  <meta charset`), 'first thing in <head>, the Google tag and attribution right after');
   assert.equal(GOOGLE_ADS_ID, 'AW-18579872680');
   assert.equal(out.split('gtag/js?id=AW-18579872680').length - 1, 1, 'gtag.js once');
   assert.match(GTAG_HEAD, /function gtag\(\)\{dataLayer\.push\(arguments\);\}gtag\('js', new Date\(\)\);gtag\('config', 'AW-18579872680'\);/);
@@ -304,21 +305,60 @@ atest('GTM: the Android waitlist pushes waitlist_signup only when the insert suc
   const script = s.slice(0, s.indexOf('</script>'));
   const run = async (res) => {
     const gtagCalls = []; const window = { gtag: (...a) => gtagCalls.push(a) }; let shown = 0;
-    const fetch = () => (res instanceof Error ? Promise.reject(res) : Promise.resolve(res));
+    const bodies = [];
+    const fetch = (url, opts) => { bodies.push(JSON.parse(opts.body)); return res instanceof Error ? Promise.reject(res) : Promise.resolve(res); };
+    window.naturalonlyAttribution = () => ({ source: '/app/', utm_source: 'google', utm_medium: 'cpc', utm_campaign: null, gclid: 'G1', fbclid: null, email: 'not@this.one' });
     const input = { value: 'a@b.co', style: {} };
     const document = { getElementById: () => input };
     const fn = new Function('window', 'document', 'fetch', 'showSuccess', 'SUPABASE_URL', 'SUPABASE_ANON_KEY',
       `${script}; return handleSignup;`)(window, document, fetch, () => { shown++; }, 'https://x', 'key');
     fn();
     await new Promise(r => setTimeout(r, 0));
-    return { pushed: window.dataLayer || [], shown, gtagCalls };
+    return { pushed: window.dataLayer || [], shown, gtagCalls, bodies };
   };
   return Promise.all([run({ ok: true }), run({ ok: false, status: 409 }), run(new Error('offline'))]).then(([ok, dup, off]) => {
     assert.deepEqual(ok.pushed, [{ event: 'waitlist_signup' }]); assert.equal(ok.shown, 1);
+    assert.deepEqual(ok.bodies, [{ source: '/app/', utm_source: 'google', utm_medium: 'cpc', utm_campaign: null, gclid: 'G1', fbclid: null, email: 'a@b.co' }],
+      'the attribution fields go with the email, and the typed email wins');
     assert.deepEqual(ok.gtagCalls, [['event', 'conversion', { send_to: WAITLIST_CONVERSION }]], 'one Google Ads conversion');
     assert.deepEqual(dup.pushed, []); assert.equal(dup.shown, 1); assert.deepEqual(dup.gtagCalls, []);
     assert.deepEqual(off.pushed, []); assert.equal(off.shown, 1); assert.deepEqual(off.gtagCalls, []);
   });
+});
+
+// a visit: each page runs ATTRIBUTION_HEAD against one shared sessionStorage
+function attributionVisit(pages, { storageThrows = false } = {}) {
+  const store = {};
+  const sessionStorage = storageThrows ? { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } }
+    : { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+  const code = ATTRIBUTION_HEAD.replace(/^<script>|<\/script>$/g, '');
+  return pages.map((url) => {
+    const u = new URL(url, 'https://naturalonly.app');
+    const window = { location: { search: u.search, pathname: u.pathname }, sessionStorage };
+    new Function('window', 'URLSearchParams', code)(window, URLSearchParams);
+    return window.naturalonlyAttribution();
+  });
+}
+
+test('attribution: the landing fields last the whole visit; a new ad click replaces them', () => {
+  const nulls = Object.fromEntries(ATTRIBUTION_FIELDS.map((k) => [k, null]));
+  const [land, home, ad2] = attributionVisit(['/app/?utm_source=google&utm_medium=cpc&utm_campaign=launch&gclid=G1&q=x', '/', '/?fbclid=F2']);
+  assert.deepEqual(land, { ...nulls, source: '/app/', utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'launch', gclid: 'G1' });
+  assert.deepEqual(home, land, 'signing up on / later in the visit keeps the /app/ landing');
+  assert.deepEqual(ad2, { ...nulls, source: '/', fbclid: 'F2' });
+  const [organic, later] = attributionVisit(['/cotton/', '/?source=newsletter']);
+  assert.deepEqual(organic, { ...nulls, source: '/cotton/' });
+  assert.deepEqual(later, organic, 'source alone is not a new click');
+  assert.deepEqual(attributionVisit(['/?source=qr'])[0], { ...nulls, source: 'qr' });
+  assert.equal(attributionVisit([`/?utm_campaign=${'x'.repeat(300)}`])[0].utm_campaign.length, 200);
+  assert.deepEqual(attributionVisit(['/app/?gclid=G'], { storageThrows: true })[0], { ...nulls, source: '/app/', gclid: 'G' }, 'blocked storage: this page still reports');
+});
+
+test('attribution: every written page carries the script once, after the Google tag', () => {
+  const out = withGtm('<html><head></head><body></body></html>');
+  assert.equal(out.split(ATTRIBUTION_HEAD).length, 2);
+  assert.ok(out.indexOf(ATTRIBUTION_HEAD) > out.indexOf(GTAG_HEAD));
+  assert.throws(() => withGtm(`<html><head>${ATTRIBUTION_HEAD}</head><body></body></html>`), /attribution/);
 });
 
 test('AASA: the app id is team 9QFXN8AZX2 + app.naturalonly', () => {

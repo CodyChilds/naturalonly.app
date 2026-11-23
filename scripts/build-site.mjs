@@ -98,15 +98,30 @@ export const GTAG_HEAD = `<!-- Google tag (gtag.js) --><script async src="https:
 export const GTM_HEAD = `<!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');</script><!-- End Google Tag Manager -->`;
 export const GTM_BODY = `<!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->`;
 
-/** A page with both GTM snippets and the Google tag, once each. Throws on a page
- *  without <head> and <body> tags, or one that already carries either. Pure; tested. */
+// ── Waitlist attribution ─────────────────────────────────────────────────────
+// Where a waitlist signup came from (v4.32 columns on public.waitlist, run
+// 2026-11-23). Every page keeps the visit's landing fields in sessionStorage,
+// so a visitor who lands on /app/?utm_… and signs up on / is still credited:
+// the first page of the visit stores them, and a later page whose URL carries
+// any campaign field (a new ad click) replaces them. source is ?source=, else
+// the landing page's path. index.html's signup sends naturalonlyAttribution()
+// with the email. Values are cut to 200 characters; storage that throws
+// (private mode, blocked) leaves the fields null.
+export const ATTRIBUTION_FIELDS = ['source', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'fbclid'];
+export const ATTRIBUTION_KEY = 'naturalonly_attribution';
+export const ATTRIBUTION_HEAD = `<script>(function(w){var F=${JSON.stringify(ATTRIBUTION_FIELDS)},K='${ATTRIBUTION_KEY}',a={};try{var p=new URLSearchParams(w.location.search),c=false;F.forEach(function(k){var v=p.get(k);if(v){a[k]=v.slice(0,200);if(k!=='source')c=true;}});if(!a.source)a.source=w.location.pathname.slice(0,200);var s=w.sessionStorage,old=s.getItem(K);if(old&&!c)a=JSON.parse(old);else s.setItem(K,JSON.stringify(a));}catch(e){}w.naturalonlyAttribution=function(){var o={};F.forEach(function(k){o[k]=typeof a[k]==='string'?a[k]:null;});return o;};})(window);</script>`;
+
+/** A page with both GTM snippets, the Google tag and the attribution script, once
+ *  each. Throws on a page without <head> and <body> tags, or one that already
+ *  carries any of them. Pure; tested. */
 export function withGtm(html) {
   const head = /<head(?:\s[^>]*)?>/i, body = /<body(?:\s[^>]*)?>/i;
   if (!head.test(html) || !body.test(html)) throw new Error('page has no <head> or <body> tag for Google Tag Manager');
   if (html.includes(GTM_ID)) throw new Error(`page already carries ${GTM_ID}`);
   // the script URL, not the bare id: index.html's conversion call names the id too
   if (html.includes(`gtag/js?id=${GOOGLE_ADS_ID}`)) throw new Error(`page already carries the Google tag for ${GOOGLE_ADS_ID}`);
-  return html.replace(head, m => `${m}\n  ${GTM_HEAD}\n  ${GTAG_HEAD}`).replace(body, m => `${m}\n  ${GTM_BODY}`);
+  if (html.includes(`'${ATTRIBUTION_KEY}'`)) throw new Error('page already carries the attribution script');
+  return html.replace(head, m => `${m}\n  ${GTM_HEAD}\n  ${GTAG_HEAD}\n  ${ATTRIBUTION_HEAD}`).replace(body, m => `${m}\n  ${GTM_BODY}`);
 }
 
 /** Every HTML file the build writes goes through here. */

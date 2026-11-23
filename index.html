@@ -690,7 +690,9 @@
           'apikey': SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
         },
-        body: JSON.stringify({ email: email })
+        // where the visit came from (scripts/build-site.mjs ATTRIBUTION_HEAD)
+        body: JSON.stringify(Object.assign({},
+          typeof window.naturalonlyAttribution === 'function' ? window.naturalonlyAttribution() : {}, { email: email }))
       }).then(function (res) {
         // Google Tag Manager and the Google tag (scripts/build-site.mjs): a lead
         // only when the row went in, as the dataLayer event and the Google Ads
