@@ -22,7 +22,7 @@
  * A page with fewer than MIN_STYLES qualifying styles is still built, but
  * noindex and left out of the sitemap.
  *
- * /app/ is the paid-ads landing page (adsPage): noindex, but in the sitemap.
+ * /app/ is the paid-ads landing page (adsPage): noindex, not in the sitemap.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -746,9 +746,10 @@ ${brandsHtml}
       </div>`;
 }
 
-// /app is noindex (ad traffic only) but listed in the sitemap all the same, by request.
+// /app is noindex (ad traffic only) and left out of the sitemap: a noindex URL
+// in the sitemap is what Search Console flags as "Excluded by noindex" (11/27).
 export function sitemap(pages, updatedIso) {
-  const urls = ['/', '/privacy', '/terms', `/${ADS_SLUG}/`, ...pages.filter(p => p.indexable).map(p => `/${p.slug}/`)];
+  const urls = ['/', '/privacy', '/terms', ...pages.filter(p => p.indexable).map(p => `/${p.slug}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${updatedIso}</lastmod></url>`).join('\n')}

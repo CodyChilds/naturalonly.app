@@ -194,11 +194,12 @@ test('/app above the fold: headline, live count, badge to the App Store, three s
   assert.ok(ADS.indexOf('ads-search') < ADS.indexOf('browse-group'), 'the chips come before the fiber grid');
 });
 
-test('/app is noindex with no canonical; the sitemap lists it anyway', () => {
+test('/app is noindex with no canonical, and not in the sitemap', () => {
   assert.ok(ADS.includes('<meta name="robots" content="noindex, follow">'));
   assert.ok(!ADS.includes('rel="canonical"'));
   const xml = sitemap(PAGES, '2026-11-14');
-  assert.ok(xml.includes('<loc>https://naturalonly.app/app/</loc>'));
+  assert.ok(!xml.includes('/app/'), 'a noindex page in the sitemap is flagged by Search Console');
+  assert.ok(xml.includes('<loc>https://naturalonly.app/</loc>'));
   assert.ok(!xml.includes('100-percent-silk-socks'), 'noindex fiber pages stay out');
 });
 
