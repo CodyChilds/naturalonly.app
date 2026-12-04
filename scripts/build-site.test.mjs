@@ -5,7 +5,7 @@
  *   node scripts/build-site.test.mjs
  */
 import assert from 'node:assert/strict';
-import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll,
+import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll, catalogPageQuery,
   adsPage, countLine, appSearchLink, fiberGridHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
   appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION,
   ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS } from './build-site.mjs';
@@ -383,5 +383,20 @@ for (const [name, fn] of asyncTests) {
   try { await fn(); passed++; console.log(`  ok   ${name}`); }
   catch (e) { failed++; console.log(`  FAIL ${name}\n       ${e.message}`); }
 }
+test('the catalog read is apparel only: home rows never reach a page or a count (v4.44 department)', () => {
+  for (const [size, after] of [[1000, null], [500, 'abc-123']]) {
+    const q = catalogPageQuery(size, after);
+    assert.match(q, /^products\?select=/);
+    assert.match(q, /&is_active=eq\.true&department=eq\.apparel/);
+    assert.ok(!/department=eq\.home|department=neq/.test(q), q);
+    assert.match(q, new RegExp(`&limit=${size}$`));
+    if (after) assert.match(q, /&id=gt\.abc-123&order=id/); else assert.ok(!q.includes('id=gt.'));
+  }
+  // readCatalog reads through it, never a hand-written products query
+  const src = readFileSync(new URL('./build-site.mjs', import.meta.url), 'utf8');
+  assert.match(src, /rest\(catalogPageQuery\(size, after\), key\)/);
+  assert.equal((src.match(/rest\(`products\?/g) || []).length, 0, 'no other products read');
+});
+
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed ? 1 : 0);

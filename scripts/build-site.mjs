@@ -339,10 +339,19 @@ export async function readAll(page, { startPage = 1000, minPage = 25, waitMs = 1
   }
 }
 
+const CATALOG_COLS = 'id,brand,name,price,fiber,category,gender,color,image_url,affiliate_url,availability,listing_key,published_at,description,material:attrs->>material_raw';
+
+/**
+ * One page of the live catalog. Apparel only (products.department, v4.44): home
+ * textiles (app 1.0.10) never reach the fiber pages, the brand pages or the
+ * piece and brand counts. Pure; tested.
+ */
+export function catalogPageQuery(size, after) {
+  return `products?select=${CATALOG_COLS}&is_active=eq.true&department=eq.apparel${after ? `&id=gt.${after}` : ''}&order=id&limit=${size}`;
+}
+
 async function readCatalog(key) {
-  const cols = 'id,brand,name,price,fiber,category,gender,color,image_url,affiliate_url,availability,listing_key,published_at,description,material:attrs->>material_raw';
-  const rows = await readAll((size, after) =>
-    rest(`products?select=${cols}&is_active=eq.true${after ? `&id=gt.${after}` : ''}&order=id&limit=${size}`, key));
+  const rows = await readAll((size, after) => rest(catalogPageQuery(size, after), key));
   if (rows.length < MIN_LIVE_ROWS) throw new Error(`only ${rows.length} live rows read (expected ≥ ${MIN_LIVE_ROWS}) — refusing to build`);
   const brands = await rest('brands?select=name,url,affiliate_url_template,affiliate_param', key);
   return { rows, brands: new Map(brands.map(b => [b.name, b])) };
