@@ -37,6 +37,7 @@ const MIN_STYLES = 12;
 const MAX_CARDS = 72;          // per fiber page; brand pages cap each section
 const MIN_LIVE_ROWS = 5000;    // fewer means a broken read, not a small catalog: fail, don't deploy
 const STATIC_FILES = ['index.html', 'privacy.html', 'terms.html', 'confirmed.html', 'CNAME', 'site.css', 'app-store-badge.svg'];
+const STATIC_DIRS = ['img'];
 
 // ── OpenAI Ads pixel ─────────────────────────────────────────────────────────
 // One copy, put in every generated page and, at copy time, into index.html
@@ -812,12 +813,12 @@ async function main() {
   const clash = slugs.find((x, i) => slugs.indexOf(x) !== i);
   if (clash) throw new Error(`two pages share the URL /${clash}/`);
 
-  // index.html's Browse section is written here, from the pages built: fiber pages
-  // grouped by fiber, brands alphabetical. Any other generated-page link in
-  // index.html must still be a page this build makes.
+  // index.html's Browse section is written at the Browse marker, when the page has
+  // one, from the pages built: fiber pages grouped by fiber, brands alphabetical.
+  // The 1.0.11 home page (12/18) lists its fiber and brand links by hand instead,
+  // so every generated-page link in index.html must still be a page this build makes.
   const built = new Set(pages.map(p => `/${p.slug}/`));
   const source = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  if (!source.includes(BROWSE_MARKER)) throw new Error('index.html is missing the Browse marker comment');
   const linked = [...source.matchAll(/href="(\/(?:100-percent-[a-z-]+|brands\/[a-z0-9-]+)\/)"/g)].map(m => m[1]);
   const dangling = linked.filter(l => !built.has(l));
   if (dangling.length) throw new Error(`index.html links pages this build does not make: ${dangling.join(', ')}`);
@@ -829,6 +830,8 @@ async function main() {
     if (f.endsWith('.html')) { if (f !== 'index.html') writeHtml(path.join(out, f), fs.readFileSync(path.join(ROOT, f), 'utf8')); }
     else fs.copyFileSync(path.join(ROOT, f), path.join(out, f));
   }
+  // the home page's app screenshots (img/screens/*.webp)
+  for (const d of STATIC_DIRS) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(out, d), { recursive: true });
   // index.html gets the same pixel as the generated pages, from this one copy.
   if (!source.includes(PIXEL_MARKER) || !source.includes('</body>')) throw new Error('index.html is missing the pixel marker comment or </body>');
   writeHtml(path.join(out, 'index.html'), source.replace(BROWSE_MARKER, () => browseHtml(pages))

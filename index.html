@@ -1,648 +1,388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name='impact-site-verification' value='935ac66b-d05d-4570-a05c-3169e4ff9726'>
-  <meta name='impact-site-verification' value='febe9199-4452-4a81-94ef-400ecefbd35e'>
-  <meta name="apple-itunes-app" content="app-id=6788215014">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>naturalonly — 100% Natural Fiber Clothing Search</title>
-  <meta name="description" content="The search engine for 100% natural fiber clothing. Cotton, linen, wool, cashmere, hemp, silk, alpaca. No polyester, no nylon, no acrylic." />
-  <meta property="og:title" content="naturalonly" />
-  <meta property="og:description" content="Search thousands of 100% natural fiber products. No polyester, no nylon, no acrylic." />
-  <meta property="og:url" content="https://naturalonly.app" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>naturalonly — 100% natural fiber clothing &amp; home, searchable</title>
+<meta name="description" content="The search engine for clothing and home textiles made from 100% natural fibers. 34,000+ products from 80 brands, every label read for you. Free on iOS.">
+<link rel="canonical" href="https://naturalonly.app/">
+<meta property="og:title" content="naturalonly — 100% natural fiber clothing &amp; home">
+<meta property="og:description" content="Cotton, linen, wool, silk, hemp, cashmere, alpaca. 34,000+ products from 80 brands, every label read for you.">
+<meta property="og:url" content="https://naturalonly.app/">
+<meta property="og:image" content="https://naturalonly.app/img/screens/search.webp">
+<meta name="apple-itunes-app" content="app-id=6788215014">
+<!-- Google Tag Manager, the Google tag and the attribution script: added by scripts/build-site.mjs at build time, as on every page -->
+<!-- OpenAI Ads pixel: inserted here by scripts/build-site.mjs -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#DAC4AF; --surface:#F6EDE2; --white:#FDFBF7; --choc:#5A3220; --chocLight:#8C6448; --chocPale:#8E7A62;
+  --taupe:#595043; --border:#BAA084; --sage:#6E8060; --sageDeep:#68795B; --error:#B84040;
+  --serif:"DM Serif Display",Georgia,serif; --sans:"DM Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  --shadow:0 18px 50px rgba(90,50,32,.18); --shadowSoft:0 6px 18px rgba(90,50,32,.14); --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--taupe);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--choc)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--choc);margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.02}
+h2{font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.1}
+h3{font-size:1.35rem;line-height:1.2}
+p{margin:.6em 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--chocLight);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:.55rem;background:var(--choc);color:var(--white);text-decoration:none;font-weight:600;padding:.95rem 1.4rem;border-radius:14px;box-shadow:var(--shadowSoft);transition:transform .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.btn.ghost{background:transparent;color:var(--choc);border:1.5px solid var(--border);box-shadow:none}
+.btn.ghost:hover{background:var(--surface)}
+.btn small{display:block;font-size:.68rem;font-weight:500;letter-spacing:.02em;opacity:.85;line-height:1}
+.btn .two{display:flex;flex-direction:column;line-height:1.1;text-align:left}
 
-    :root {
-      --bg: #F7F4EF;
-      --cream: #EDE6D6;
-      --brown: #6B3F2A;
-      --taupe: #A89880;
-      --dark: #3a2518;
-      --text: #4a3728;
-      --light-text: #8a7a6a;
-    }
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(218,196,175,.82);backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px);border-bottom:1px solid rgba(186,160,132,.4)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.wordmark{font-family:var(--serif);font-size:1.5rem;text-decoration:none;color:var(--choc)}
+.wordmark span{color:var(--chocPale)}
+nav ul{display:flex;gap:1.4rem;list-style:none;margin:0;padding:0}
+nav ul a{text-decoration:none;color:var(--taupe);font-weight:500;font-size:.95rem}
+nav ul a:hover{color:var(--choc)}
+nav .btn{padding:.6rem 1rem;border-radius:11px;font-size:.9rem}
+@media (max-width:820px){nav ul{display:none}}
 
-    html { scroll-behavior: smooth; }
+/* hero */
+.hero{padding:72px 0 24px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero p.lead{font-size:1.2rem;max-width:34rem;color:var(--taupe)}
+.hero .cta{display:flex;gap:.9rem;flex-wrap:wrap;margin-top:1.6rem;align-items:center}
+.fibers{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.6rem}
+.fibers span{font-size:.85rem;padding:.38rem .8rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--choc)}
+.stage{position:relative;height:760px;perspective:1600px}
+.phone{position:absolute;width:260px;border-radius:38px;background:#1c1a18;padding:9px;box-shadow:var(--shadow);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.phone img{display:block;width:100%;height:auto;border-radius:30px}
+.phone.a{left:4%;top:0;transform:rotateY(-14deg) rotateX(4deg) rotateZ(-3deg) translateZ(0)}
+.phone.b{right:2%;top:110px;transform:rotateY(14deg) rotateX(4deg) rotateZ(3deg) translateZ(40px)}
+.stage:hover .phone.a{transform:rotateY(-8deg) rotateX(2deg) rotateZ(-2deg) translateY(-8px)}
+.stage:hover .phone.b{transform:rotateY(8deg) rotateX(2deg) rotateZ(2deg) translateY(-14px) translateZ(60px)}
+.tag{position:absolute;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:.55rem .8rem;font-size:.85rem;box-shadow:var(--shadowSoft);color:var(--choc);font-weight:500}
+.tag b{font-family:var(--serif);font-weight:400;font-size:1.15rem;display:block;line-height:1}
+.tag.t1{left:-8px;top:470px}
+.tag.t2{right:-4px;top:40px}
+.tag.t3{left:30%;bottom:-6px}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.stage{height:660px;max-width:520px;margin:0 auto}.phone{width:220px}.phone.a{left:0}.phone.b{right:0}}
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-weight: 400;
-      line-height: 1.6;
-      min-height: 100vh;
-    }
+/* stats */
+.stats{padding:10px 0 60px}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{background:var(--surface);border-radius:var(--r);padding:22px 24px;box-shadow:var(--shadowSoft);transform:translateZ(0);transition:transform .25s}
+.stat:hover{transform:translateY(-4px)}
+.stat b{font-family:var(--serif);font-weight:400;font-size:2.2rem;color:var(--choc);display:block;line-height:1}
+.stat span{font-size:.9rem}
+@media (max-width:820px){.stats .wrap{grid-template-columns:repeat(2,1fr)}}
 
-    /* NAV */
-    nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.25rem 2rem;
-      position: sticky;
-      top: 0;
-      background: rgba(247,244,239,0.92);
-      backdrop-filter: blur(8px);
-      z-index: 100;
-      border-bottom: 1px solid rgba(168,152,128,0.15);
-    }
-    .nav-wordmark {
-      font-family: 'DM Serif Display', serif;
-      font-size: 22px;
-      letter-spacing: -0.3px;
-    }
-    .nav-wordmark .natural { color: var(--brown); }
-    .nav-wordmark .only { color: var(--taupe); }
-    .nav-cta {
-      background: var(--brown);
-      color: var(--bg);
-      border: none;
-      border-radius: 8px;
-      padding: 9px 20px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      text-decoration: none;
-      transition: opacity 0.2s;
-    }
-    .nav-cta:hover { opacity: 0.85; }
+/* sections */
+section{padding:72px 0}
+section.alt{background:var(--surface)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.split.rev>.visual{order:-1}
+@media (max-width:900px){.split{grid-template-columns:1fr}.split.rev>.visual{order:0}}
+.visual{position:relative;perspective:1400px;min-height:560px;display:flex;align-items:center;justify-content:center}
+.visual .phone{position:relative;width:280px;transform:rotateY(-10deg) rotateX(3deg)}
+.visual:hover .phone{transform:rotateY(-4deg) rotateX(1deg) translateY(-8px)}
+.visual.r .phone{transform:rotateY(10deg) rotateX(3deg)}
+.visual.r:hover .phone{transform:rotateY(4deg) rotateX(1deg) translateY(-8px)}
+.callout{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--choc);color:var(--white);font-weight:600;font-size:.9rem;display:grid;place-items:center;box-shadow:var(--shadowSoft);border:2px solid var(--white)}
+.steps{list-style:none;margin:1.4rem 0 0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start;background:var(--white);border-radius:16px;padding:16px 18px;box-shadow:var(--shadowSoft)}
+.steps .n{width:30px;height:30px;border-radius:50%;background:var(--choc);color:var(--white);display:grid;place-items:center;font-weight:600;font-size:.9rem}
+.steps b{display:block;color:var(--choc);font-weight:600}
+.steps p{margin:.2rem 0 0;font-size:.95rem}
 
-    /* HERO */
-    .hero {
-      text-align: center;
-      padding: 5rem 1.5rem 4rem;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-    .hero-eyebrow {
-      display: inline-block;
-      background: var(--cream);
-      color: var(--taupe);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      padding: 6px 16px;
-      border-radius: 20px;
-      margin-bottom: 1.75rem;
-    }
-    .hero-wordmark {
-      font-family: 'DM Serif Display', serif;
-      font-size: clamp(52px, 10vw, 80px);
-      line-height: 1.05;
-      letter-spacing: -2px;
-      margin-bottom: 1.5rem;
-    }
-    .hero-wordmark .natural { color: var(--brown); display: block; }
-    .hero-wordmark .only { color: var(--taupe); display: block; }
-    .hero-tagline {
-      font-size: 18px;
-      color: var(--light-text);
-      max-width: 420px;
-      margin: 0 auto 2.5rem;
-      line-height: 1.65;
-    }
-    .fibers {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 2.5rem;
-    }
-    .fiber {
-      background: var(--cream);
-      color: var(--brown);
-      border-radius: 20px;
-      padding: 7px 18px;
-      font-size: 13px;
-      font-weight: 500;
-    }
-    .hero-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .btn-primary {
-      background: var(--brown);
-      color: var(--bg);
-      border: none;
-      border-radius: 12px;
-      padding: 16px 40px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 16px;
-      font-weight: 500;
-      cursor: pointer;
-      text-decoration: none;
-      transition: opacity 0.2s, transform 0.15s;
-      display: inline-block;
-    }
-    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
-    .hero-sub { font-size: 13px; color: var(--taupe); }
+/* promise */
+.promise .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:1.6rem}
+.card{background:var(--white);border-radius:var(--r);padding:26px 28px;box-shadow:var(--shadowSoft)}
+.card ul{margin:.6rem 0 0;padding-left:1.1rem}
+.card li{margin:.25rem 0}
+.card.in h3::before{content:"✓ ";color:var(--sageDeep)}
+.card.out h3::before{content:"✕ ";color:var(--error)}
+.note{font-size:.95rem;color:var(--chocPale);margin-top:1rem}
+@media (max-width:820px){.promise .cols{grid-template-columns:1fr}}
 
-    /* DIVIDER */
-    .divider {
-      width: 100%;
-      height: 1px;
-      background: var(--cream);
-      max-width: 560px;
-      margin: 0 auto;
-    }
+/* browse */
+details{background:var(--white);border-radius:16px;box-shadow:var(--shadowSoft);margin:12px 0;overflow:hidden}
+summary{cursor:pointer;padding:16px 20px;font-weight:600;color:var(--choc);list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--serif);font-size:1.4rem;color:var(--chocLight)}
+details[open] summary::after{content:"–"}
+.links{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 18px}
+.links a{font-size:.88rem;text-decoration:none;color:var(--choc);background:var(--surface);border:1px solid var(--border);padding:.32rem .7rem;border-radius:999px}
+.links a:hover{background:var(--bg)}
 
-    /* SECTIONS */
-    section { padding: 4rem 1.5rem; max-width: 680px; margin: 0 auto; }
-    .section-label {
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--taupe);
-      text-align: center;
-      margin-bottom: 0.75rem;
-    }
-    .section-title {
-      font-family: 'DM Serif Display', serif;
-      font-size: clamp(28px, 5vw, 38px);
-      color: var(--brown);
-      text-align: center;
-      margin-bottom: 0.75rem;
-      letter-spacing: -0.5px;
-    }
-    .section-sub {
-      text-align: center;
-      color: var(--light-text);
-      font-size: 15px;
-      max-width: 400px;
-      margin: 0 auto 3rem;
-      line-height: 1.65;
-    }
-    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
-    .step {
-      background: var(--cream);
-      border-radius: 16px;
-      padding: 1.75rem 1.25rem;
-      text-align: center;
-    }
-    .step-num {
-      font-family: 'DM Serif Display', serif;
-      font-size: 40px;
-      color: var(--brown);
-      opacity: 0.35;
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-    .step-title {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--dark);
-      margin-bottom: 8px;
-    }
-    .step-text { font-size: 13px; color: var(--light-text); line-height: 1.55; }
+/* pricing */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:1.6rem;max-width:860px}
+.plan{background:var(--white);border-radius:var(--r);padding:28px;box-shadow:var(--shadowSoft);transition:transform .25s}
+.plan:hover{transform:translateY(-4px)}
+.plan.pro{outline:2px solid var(--choc)}
+.plan .price{font-family:var(--serif);font-size:2.4rem;color:var(--choc);line-height:1;margin:.3rem 0}
+.plan .price small{font-family:var(--sans);font-size:.9rem;color:var(--chocPale)}
+.plan ul{padding-left:1.1rem;margin:.8rem 0 0}
+@media (max-width:820px){.plans{grid-template-columns:1fr}}
 
-    /* FILTER SECTION */
-    .filter-section {
-      background: var(--brown);
-      padding: 4rem 1.5rem;
-    }
-    .filter-inner { max-width: 680px; margin: 0 auto; text-align: center; }
-    .filter-inner .section-label { color: rgba(237,230,214,0.6); }
-    .filter-inner .section-title { color: var(--cream); }
-    .filter-inner .section-sub { color: rgba(237,230,214,0.7); margin-bottom: 2rem; }
-    .no-list {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 2rem;
-    }
-    .no-tag {
-      background: rgba(247,244,239,0.1);
-      border: 1px solid rgba(237,230,214,0.25);
-      color: var(--cream);
-      border-radius: 20px;
-      padding: 8px 18px;
-      font-size: 13px;
-    }
-    .no-tag.strikethrough { text-decoration: line-through; opacity: 0.5; }
-    .elastane-note {
-      font-size: 13px;
-      color: rgba(237,230,214,0.75);
-      max-width: 420px;
-      margin: 0 auto 2rem;
-      line-height: 1.6;
-    }
-
-    /* BROWSE */
-    .browse-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-    .browse-link {
-      background: white;
-      border: 1px solid var(--cream);
-      color: var(--brown);
-      border-radius: 12px;
-      padding: 10px 18px;
-      font-size: 14px;
-      text-decoration: none;
-      transition: border-color 0.2s;
-    }
-    .browse-link:hover { border-color: var(--taupe); }
-    .browse-group { margin-bottom: 1.75rem; }
-    .browse-fiber { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--brown); text-align: center; margin-bottom: 0.75rem; }
-    .yes-list {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
-    .yes-tag {
-      background: rgba(237,230,214,0.15);
-      border: 1px solid rgba(237,230,214,0.4);
-      color: var(--cream);
-      border-radius: 20px;
-      padding: 8px 18px;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    /* BRANDS */
-    .brand-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-    .brand-chip {
-      background: white;
-      border: 1px solid var(--cream);
-      color: var(--brown);
-      border-radius: 12px;
-      padding: 12px 22px;
-      font-family: 'DM Serif Display', serif;
-      font-size: 16px;
-      letter-spacing: -0.2px;
-    }
-    .brand-chip.pending {
-      background: transparent;
-      border: 1px dashed var(--taupe);
-      color: var(--taupe);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 13px;
-      padding: 10px 18px;
-    }
-    .brand-more {
-      width: 100%;
-      text-align: center;
-      font-size: 13px;
-      color: var(--light-text);
-      margin-top: 1rem;
-    }
-
-    /* PRICING */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 0;
-    }
-    @media (max-width: 480px) { .pricing-grid { grid-template-columns: 1fr; } }
-    .price-card {
-      border-radius: 16px;
-      padding: 1.75rem 1.5rem;
-    }
-    .price-free { background: var(--cream); }
-    .price-pro { background: var(--brown); }
-    .price-tier {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-    .price-free .price-tier { color: var(--taupe); }
-    .price-pro .price-tier { color: rgba(237,230,214,0.65); }
-    .price-amount {
-      font-family: 'DM Serif Display', serif;
-      font-size: 38px;
-      letter-spacing: -1px;
-      line-height: 1;
-      margin-bottom: 4px;
-    }
-    .price-free .price-amount { color: var(--brown); }
-    .price-pro .price-amount { color: var(--bg); }
-    .price-period { font-size: 14px; font-weight: 300; }
-    .price-alt {
-      font-size: 12px;
-      margin-bottom: 1.25rem;
-      margin-top: 6px;
-    }
-    .price-free .price-alt { color: var(--taupe); }
-    .price-pro .price-alt { color: rgba(237,230,214,0.6); }
-    .save-badge {
-      display: inline-block;
-      background: var(--taupe);
-      color: white;
-      font-size: 10px;
-      font-weight: 500;
-      padding: 2px 8px;
-      border-radius: 10px;
-      margin-left: 4px;
-      vertical-align: middle;
-    }
-    .price-features { list-style: none; }
-    .price-features li {
-      font-size: 13px;
-      padding: 5px 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .price-free .price-features li { color: var(--text); }
-    .price-pro .price-features li { color: rgba(237,230,214,0.9); }
-    .check { color: var(--taupe); font-size: 15px; }
-    .price-pro .check { color: rgba(237,230,214,0.7); }
-
-    /* PARTNERS */
-    .partners-card {
-      background: var(--cream);
-      border-radius: 16px;
-      padding: 2rem 1.75rem;
-      text-align: center;
-    }
-    .partners-card p {
-      font-size: 14px;
-      color: var(--text);
-      line-height: 1.7;
-      max-width: 480px;
-      margin: 0 auto 1.25rem;
-    }
-    .partners-card a.partner-mail {
-      color: var(--brown);
-      font-weight: 500;
-      text-decoration: none;
-      border-bottom: 1px solid var(--taupe);
-    }
-
-    /* EMAIL SIGNUP */
-    .signup-section {
-      text-align: center;
-      padding: 4rem 1.5rem 5rem;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-    .signup-form {
-      display: flex;
-      gap: 10px;
-      max-width: 380px;
-      margin: 0 auto 0.75rem;
-    }
-    @media (max-width: 480px) { .signup-form { flex-direction: column; } }
-    .email-input {
-      flex: 1;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1.5px solid var(--cream);
-      background: white;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .email-input:focus { border-color: var(--taupe); }
-    .email-input::placeholder { color: var(--taupe); }
-    .btn-notify {
-      background: var(--brown);
-      color: var(--bg);
-      border: none;
-      border-radius: 10px;
-      padding: 12px 22px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: opacity 0.2s;
-    }
-    .btn-notify:hover { opacity: 0.85; }
-    .signup-note { font-size: 12px; color: var(--taupe); }
-    .success-msg {
-      display: none;
-      color: var(--brown);
-      font-size: 14px;
-      font-weight: 500;
-      margin-top: 0.5rem;
-    }
-
-    /* FOOTER */
-    footer {
-      background: var(--cream);
-      padding: 2rem;
-      text-align: center;
-    }
-    .footer-wordmark {
-      font-family: 'DM Serif Display', serif;
-      font-size: 20px;
-      margin-bottom: 0.5rem;
-    }
-    .footer-wordmark .natural { color: var(--brown); }
-    .footer-wordmark .only { color: var(--taupe); }
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-    }
-    .footer-links a {
-      font-size: 13px;
-      color: var(--taupe);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-    .footer-links a:hover { color: var(--brown); }
-    .footer-copy { font-size: 12px; color: var(--taupe); opacity: 0.7; }
-
-    /* ANIMATIONS */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .hero > * {
-      animation: fadeUp 0.6s ease both;
-    }
-    .hero > *:nth-child(1) { animation-delay: 0.05s; }
-    .hero > *:nth-child(2) { animation-delay: 0.12s; }
-    .hero > *:nth-child(3) { animation-delay: 0.2s; }
-    .hero > *:nth-child(4) { animation-delay: 0.28s; }
-    .hero > *:nth-child(5) { animation-delay: 0.36s; }
-  </style>
-  <!-- OpenAI Ads pixel: inserted here by scripts/build-site.mjs -->
+/* partners + get */
+.partners .card{max-width:760px}
+.get{text-align:center}
+.signup-form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:460px;margin:1.2rem auto .75rem}
+.email-input{flex:1;min-width:240px;padding:.9rem 1rem;border:1.5px solid var(--border);border-radius:12px;font:inherit;color:var(--taupe);background:var(--white);outline:none;transition:border-color .2s}
+.email-input:focus{border-color:var(--choc)}
+.email-input::placeholder{color:var(--chocPale)}
+.btn-notify{background:var(--choc);color:var(--white);border:0;border-radius:14px;padding:.9rem 1.4rem;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:var(--shadowSoft);transition:opacity .2s}
+.btn-notify:hover{opacity:.85}
+.signup-note{font-size:.8rem;color:var(--chocPale);margin:0}
+.success-msg{display:none;color:var(--choc);font-weight:600;margin-top:.5rem}
+footer{padding:40px 0 60px;font-size:.9rem;color:var(--chocPale)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--chocLight);text-decoration:none;margin-right:1.2rem}
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.phone,.stat,.plan{transition:none}}
+</style>
 </head>
 <body>
+<script>document.documentElement.classList.add("js")</script>
 
-  <nav>
-    <div class="nav-wordmark">
-      <span class="natural">natural</span><span class="only">only</span>
-    </div>
-    <a href="https://apps.apple.com/app/naturalonly/id6788215014" class="nav-cta">Download on the App Store</a>
-  </nav>
+<nav>
+  <div class="wrap">
+    <a class="wordmark" href="/">natural<span>only</span></a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#home">Home textiles</a></li>
+      <li><a href="#deals">Deals</a></li>
+      <li><a href="#browse">Browse</a></li>
+      <li><a href="#brands">Brands</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <a class="btn" href="https://apps.apple.com/app/id6788215014">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.8 0-1.9-.8-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.1.8 1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7 0 0-2.7-1-2.7-4zM14.1 5.7c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.8-1.4z"/></svg>
+      App Store
+    </a>
+  </div>
+</nav>
 
-  <div class="hero">
-    <span class="hero-eyebrow">Now available on the App Store</span>
-    <h1 class="hero-wordmark">
-      <span class="natural">natural</span>
-      <span class="only">only</span>
-    </h1>
-    <p class="hero-tagline">100% natural fibers. No polyester, no nylon, no acrylic.</p>
-    <div class="fibers">
-      <span class="fiber">Cotton</span>
-      <span class="fiber">Linen</span>
-      <span class="fiber">Wool</span>
-      <span class="fiber">Cashmere</span>
-      <span class="fiber">Hemp</span>
-      <span class="fiber">Silk</span>
-      <span class="fiber">Alpaca</span>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Clothing &amp; home textiles</div>
+      <h1>Search 100% natural fibers. Skip the label-reading.</h1>
+      <p class="lead">Every piece is natural fiber: cotton, linen, wool, silk, hemp, cashmere or alpaca, with at most a little elastane for stretch. We read the label so you don't have to.</p>
+      <div class="cta">
+        <a class="btn" href="https://apps.apple.com/app/id6788215014">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.8 0-1.9-.8-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.1.8 1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7 0 0-2.7-1-2.7-4zM14.1 5.7c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.8-1.4z"/></svg>
+          <span class="two"><small>Download free on the</small>App Store</span>
+        </a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+      <div class="fibers"><span>Cotton</span><span>Linen</span><span>Wool</span><span>Silk</span><span>Hemp</span><span>Cashmere</span><span>Alpaca</span></div>
     </div>
-    <div class="hero-actions">
-      <a href="https://apps.apple.com/app/naturalonly/id6788215014" class="btn-primary">Download free on iOS</a>
-      <span class="hero-sub">Free to download · Premium from $4.99/mo</span>
+    <div class="stage" aria-hidden="true">
+      <div class="phone a" data-depth="12"><img src="img/screens/search.webp" alt="" width="620" height="1348" loading="eager"></div>
+      <div class="phone b" data-depth="24"><img src="img/screens/deals.webp" alt="" width="620" height="1348" loading="eager"></div>
+      <div class="tag t1"><b>137 results</b>linen aprons, all 100% linen</div>
+      <div class="tag t2"><b>20% off</b>copy the code, tap to shop</div>
+      <div class="tag t3"><b>Home</b>sheets, towels, table linens</div>
     </div>
   </div>
+</header>
 
-  <div class="divider"></div>
+<div class="stats">
+  <div class="wrap">
+    <div class="stat reveal"><b>34,000+</b><span>products, each one checked</span></div>
+    <div class="stat reveal"><b>80</b><span>brands, from Gap to Coyuchi</span></div>
+    <div class="stat reveal"><b>7</b><span>natural fibers, nothing else</span></div>
+    <div class="stat reveal"><b>$0</b><span>to search, shop and grab deals</span></div>
+  </div>
+</div>
 
-  <section>
-    <p class="section-label">How it works</p>
-    <h2 class="section-title">Search. Discover. Shop.</h2>
-    <p class="section-sub">Finding 100% natural clothing has always been frustratingly hard. We fixed that.</p>
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-title">Search anything</div>
-        <div class="step-text">Type what you're looking for — "linen shirt" or "wool sweater men"</div>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div class="step-title">Verified natural</div>
-        <div class="step-text">Every product is individually reviewed to confirm 100% natural fiber content before it goes live</div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div class="step-title">Shop direct from brands</div>
-        <div class="step-text">Tap Shop Now and buy on the brand's own site. We never sit between you and the maker</div>
-      </div>
+<section id="how">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">How it works</div>
+      <h2>Search. Read the label. Shop the brand.</h2>
+      <ol class="steps reveal">
+        <li><span class="n">1</span><div><b>Search anything</b><p>"linen dress", "wool socks men", "organic cotton sheets" — plain words, with Women, Men, Kids or Home to narrow it.</p></div></li>
+        <li><span class="n">2</span><div><b>See the fiber on every card</b><p>Each product shows its fiber tag and full composition. Blends with polyester, nylon, acrylic or rayon never make the list.</p></div></li>
+        <li><span class="n">3</span><div><b>Shop direct from the brand</b><p>Tap Shop now and buy on the brand's own site at the brand's own price. We never sit between you and the maker.</p></div></li>
+        <li><span class="n">4</span><div><b>Save what you love</b><p>Heart a product and it waits in Saved, fiber tag and all.</p></div></li>
+      </ol>
     </div>
-  </section>
-
-  <div class="filter-section">
-    <div class="filter-inner">
-      <p class="section-label">Our promise</p>
-      <h2 class="section-title">Zero tolerance for synthetics</h2>
-      <p class="section-sub">If a product contains any of these, it will never appear in your results. When a brand doesn't state fiber content clearly, we check their materials pages — and when we can't verify it, it doesn't go in.</p>
-      <div class="no-list">
-        <span class="no-tag strikethrough">Polyester</span>
-        <span class="no-tag strikethrough">Nylon</span>
-        <span class="no-tag strikethrough">Rayon</span>
-        <span class="no-tag strikethrough">Acrylic</span>
-        <span class="no-tag strikethrough">Viscose</span>
-        <span class="no-tag strikethrough">Modal</span>
-      </div>
-      <p class="elastane-note">A small amount of elastane (up to 10%) is allowed for stretch. The 100% pages on this site list single-fiber pieces only.</p>
-      <p class="section-label" style="color:rgba(237,230,214,0.5); margin-bottom: 0.75rem;">What you will find</p>
-      <div class="yes-list">
-        <span class="yes-tag">100% organic cotton</span>
-        <span class="yes-tag">Pure linen</span>
-        <span class="yes-tag">Merino wool</span>
-        <span class="yes-tag">Cashmere</span>
-        <span class="yes-tag">Hemp</span>
-        <span class="yes-tag">Silk</span>
-        <span class="yes-tag">Alpaca</span>
-      </div>
+    <div class="visual" aria-hidden="true">
+      <div class="phone" data-depth="16"><img src="img/screens/label.webp" alt="" width="620" height="1348" loading="lazy"></div>
+      <span class="callout" style="left:18%;top:46%">2</span>
+      <span class="callout" style="left:24%;top:88%">3</span>
     </div>
   </div>
+</section>
 
-  <section>
-    <p class="section-label">Browse by fiber</p>
-    <h2 class="section-title">100% one fiber, nothing else</h2>
-    <p class="section-sub">Every piece on these pages is a single natural fiber by the brand's own fabric listing. Updated nightly.</p>
-    <!-- Browse links: written here by scripts/build-site.mjs -->
-  </section>
-
-  <div class="divider"></div>
-
-  <section>
-    <p class="section-label">In the catalog</p>
-    <h2 class="section-title">Brands we feature</h2>
-    <p class="section-sub">A curated, growing catalog of makers who share the standard — from everyday basics to heirloom pieces, across a wide range of prices.</p>
-    <div class="brand-grid">
-      <span class="brand-chip">Cottonique</span>
-      <span class="brand-chip">Burt's Bees Baby</span>
-      <span class="brand-chip">Harvest &amp; Mill</span>
-      <span class="brand-chip">Outerknown</span>
-      <span class="brand-chip">Colored Organics</span>
-      <span class="brand-chip">Linen Tales</span>
+<section id="home" class="alt">
+  <div class="wrap split rev">
+    <div class="visual r" aria-hidden="true">
+      <div class="phone" data-depth="16"><img src="img/screens/home.webp" alt="" width="620" height="1348" loading="lazy"></div>
     </div>
-    <p class="section-label" style="margin-top:2.5rem; margin-bottom:1rem;">In verification now</p>
-    <div class="brand-grid">
-      <span class="brand-chip pending">NAADAM</span>
-      <span class="brand-chip pending">Jungmaven</span>
-      <span class="brand-chip pending">Coyuchi</span>
-      <span class="brand-chip pending">Fair Indigo</span>
-      <span class="brand-chip pending">Rawganique</span>
-      <span class="brand-chip pending">Organic Basics</span>
-      <span class="brand-chip pending">Kowtow</span>
-      <span class="brand-chip pending">Wool&amp;Prince</span>
-      <p class="brand-more">…and more, each product individually verified before it goes live.</p>
+    <div>
+      <div class="eyebrow">New</div>
+      <h2>Home textiles, held to the same rule.</h2>
+      <p class="lead">Sheets, pillowcases, duvet covers, towels, blankets, table linens, curtains and aprons — in 100% cotton, linen, wool or silk. Tap the Home chip or just type "linen sheets".</p>
+      <p>Filled goods like comforters and pillows stay out: we can read a cover's label, not what's inside it.</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <div class="divider"></div>
-
-  <section>
-    <p class="section-label">Pricing</p>
-    <h2 class="section-title">Free to start</h2>
-    <p class="section-sub">Try it free. Upgrade when you're ready for unlimited access.</p>
-    <div class="pricing-grid">
-      <div class="price-card price-free">
-        <div class="price-tier">Free</div>
-        <div class="price-amount">$0</div>
-        <div class="price-alt">Always free</div>
-        <ul class="price-features">
-          <li><span class="check">✓</span> 3 searches total</li>
-          <li><span class="check">✓</span> Browse natural results</li>
-          <li><span class="check">✓</span> Fiber filter</li>
-        </ul>
-      </div>
-      <div class="price-card price-pro">
-        <div class="price-tier">Premium</div>
-        <div class="price-amount">$4.99<span class="price-period">/mo</span></div>
-        <div class="price-alt">or $19.99/yr <span class="save-badge">Save 67%</span></div>
-        <ul class="price-features">
-          <li><span class="check">✓</span> Unlimited search</li>
-          <li><span class="check">✓</span> Save items</li>
-          <li><span class="check">✓</span> Direct shop links</li>
-          <li><span class="check">✓</span> All fibers &amp; brands</li>
-        </ul>
-      </div>
+<section id="deals">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Deals</div>
+      <h2>Brand offers, no hunting.</h2>
+      <p class="lead">Current promo codes and sales from the brands in the app, one card each. Copy the code, tap through, done. Deals are free for everyone — no account needed.</p>
+      <p>Offers come straight from the brands' own programs and drop off the day they end.</p>
     </div>
-  </section>
-
-  <section>
-    <p class="section-label">For brands &amp; partners</p>
-    <h2 class="section-title">Purchase-intent traffic, full price</h2>
-    <div class="partners-card">
-      <p>naturalonly sends brands qualified shoppers: every visitor already searched for, saw, and chose your specific product before tapping through. Links open your own site — we take no checkout, hold no inventory, and run no coupons or cashback.</p>
-      <p>Brand or affiliate manager? We'd love to hear from you: <a class="partner-mail" href="mailto:partnerships@naturalonly.app">partnerships@naturalonly.app</a></p>
+    <div class="visual" aria-hidden="true">
+      <div class="phone" data-depth="16"><img src="img/screens/deals.webp" alt="" width="620" height="1348" loading="lazy"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <div class="divider"></div>
+<section id="promise" class="alt promise">
+  <div class="wrap">
+    <div class="eyebrow">Our rule</div>
+    <h2>100% natural fibers. We check every product.</h2>
+    <p class="lead" style="max-width:40rem">A product goes live only after its fiber composition is read and passes. A blend with a synthetic or regenerated fiber doesn't, however small the share.</p>
+    <div class="cols">
+      <div class="card in reveal"><h3>In</h3><ul><li>Cotton, including organic and Pima</li><li>Linen and hemp</li><li>Wool, merino, cashmere, alpaca, mohair</li><li>Silk</li><li>Up to 10% elastane, for stretch only</li></ul></div>
+      <div class="card out reveal"><h3>Out</h3><ul><li>Polyester, nylon, acrylic, spandex-heavy blends</li><li>Rayon, viscose, modal, lyocell, bamboo viscose</li><li>Unlabelled or vague compositions</li><li>Filled goods we can't read inside</li></ul></div>
+    </div>
+    <p class="note">Trims (buttons, zips, thread) aren't counted. Each part of a product is judged on its own — a 100% cotton shirt with a polyester-lined collar is out.</p>
+  </div>
+</section>
 
-  <div class="signup-section" id="notify">
-    <p class="section-label">Get the app</p>
-    <h2 class="section-title">Available now on iOS</h2>
-    <p class="section-sub" style="margin-bottom: 2rem;">Download free from the App Store. Not on iPhone? Leave your email and we'll let you know when Android is ready.</p>
-        <p style="margin-bottom: 2rem;"><a class="btn-notify" href="https://apps.apple.com/app/naturalonly/id6788215014" style="display: inline-block; text-decoration: none;">Download on the App Store</a></p>
+<section id="browse">
+  <div class="wrap">
+    <div class="eyebrow">Browse by fiber</div>
+    <h2>100% one fiber, nothing else.</h2>
+    <p class="lead">Every list below is a live search in the app, kept current nightly.</p>
+
+    <details open><summary>100% cotton</summary><div class="links">
+      <a href="/100-percent-cotton-shirts/">shirts</a><a href="/100-percent-cotton-shirts-for-women/">shirts for women</a><a href="/100-percent-cotton-shirts-for-men/">shirts for men</a>
+      <a href="/100-percent-cotton-t-shirts/">t-shirts</a><a href="/100-percent-cotton-t-shirts-for-women/">t-shirts for women</a><a href="/100-percent-cotton-t-shirts-for-men/">t-shirts for men</a>
+      <a href="/100-percent-cotton-sweaters/">sweaters</a><a href="/100-percent-cotton-sweaters-for-women/">sweaters for women</a><a href="/100-percent-cotton-sweaters-for-men/">sweaters for men</a>
+      <a href="/100-percent-cotton-pants/">pants</a><a href="/100-percent-cotton-pants-for-women/">pants for women</a><a href="/100-percent-cotton-pants-for-men/">pants for men</a>
+      <a href="/100-percent-cotton-jeans/">jeans</a><a href="/100-percent-cotton-jeans-for-women/">jeans for women</a><a href="/100-percent-cotton-jeans-for-men/">jeans for men</a>
+      <a href="/100-percent-cotton-dresses/">dresses</a>
+      <a href="/100-percent-cotton-underwear/">underwear</a><a href="/100-percent-cotton-underwear-for-women/">underwear for women</a><a href="/100-percent-cotton-underwear-for-men/">underwear for men</a>
+      <a href="/100-percent-cotton-jackets/">jackets</a><a href="/100-percent-cotton-jackets-for-women/">jackets for women</a><a href="/100-percent-cotton-jackets-for-men/">jackets for men</a>
+      <a href="/100-percent-cotton-tank-tops/">tank tops</a><a href="/100-percent-cotton-tank-tops-for-women/">tank tops for women</a><a href="/100-percent-cotton-tank-tops-for-men/">tank tops for men</a>
+      <a href="/100-percent-cotton-shorts/">shorts</a><a href="/100-percent-cotton-shorts-for-women/">shorts for women</a><a href="/100-percent-cotton-shorts-for-men/">shorts for men</a>
+      <a href="/100-percent-cotton-pajamas/">pajamas</a><a href="/100-percent-cotton-pajamas-for-women/">pajamas for women</a><a href="/100-percent-cotton-pajamas-for-men/">pajamas for men</a>
+      <a href="/100-percent-cotton-hoodies/">hoodies</a><a href="/100-percent-cotton-hoodies-for-women/">hoodies for women</a><a href="/100-percent-cotton-hoodies-for-men/">hoodies for men</a>
+      <a href="/100-percent-cotton-sets/">sets</a><a href="/100-percent-cotton-sets-for-women/">sets for women</a><a href="/100-percent-cotton-sets-for-men/">sets for men</a>
+      <a href="/100-percent-cotton-sweatpants/">sweatpants</a><a href="/100-percent-cotton-sweatpants-for-women/">sweatpants for women</a><a href="/100-percent-cotton-sweatpants-for-men/">sweatpants for men</a>
+      <a href="/100-percent-cotton-skirts/">skirts</a><a href="/100-percent-cotton-leggings/">leggings</a>
+      <a href="/100-percent-cotton-accessories/">accessories</a><a href="/100-percent-cotton-accessories-for-women/">accessories for women</a><a href="/100-percent-cotton-accessories-for-men/">accessories for men</a>
+    </div></details>
+
+    <details><summary>100% linen</summary><div class="links">
+      <a href="/100-percent-linen-shirts/">shirts</a><a href="/100-percent-linen-shirts-for-women/">shirts for women</a><a href="/100-percent-linen-shirts-for-men/">shirts for men</a>
+      <a href="/100-percent-linen-pants/">pants</a><a href="/100-percent-linen-pants-for-women/">pants for women</a><a href="/100-percent-linen-pants-for-men/">pants for men</a>
+      <a href="/100-percent-linen-dresses/">dresses</a><a href="/100-percent-linen-jackets/">jackets</a><a href="/100-percent-linen-tank-tops/">tank tops</a>
+      <a href="/100-percent-linen-shorts/">shorts</a><a href="/100-percent-linen-shorts-for-women/">shorts for women</a><a href="/100-percent-linen-shorts-for-men/">shorts for men</a>
+      <a href="/100-percent-linen-pajamas/">pajamas</a><a href="/100-percent-linen-pajamas-for-women/">pajamas for women</a><a href="/100-percent-linen-pajamas-for-men/">pajamas for men</a>
+      <a href="/100-percent-linen-sets/">sets</a><a href="/100-percent-linen-skirts/">skirts</a><a href="/100-percent-linen-accessories/">accessories</a>
+    </div></details>
+
+    <details><summary>100% wool</summary><div class="links">
+      <a href="/100-percent-wool-shirts/">shirts</a><a href="/100-percent-wool-shirts-for-women/">shirts for women</a><a href="/100-percent-wool-shirts-for-men/">shirts for men</a>
+      <a href="/100-percent-wool-t-shirts/">t-shirts</a><a href="/100-percent-wool-t-shirts-for-women/">t-shirts for women</a><a href="/100-percent-wool-t-shirts-for-men/">t-shirts for men</a>
+      <a href="/100-percent-wool-sweaters/">sweaters</a><a href="/100-percent-wool-sweaters-for-women/">sweaters for women</a><a href="/100-percent-wool-sweaters-for-men/">sweaters for men</a>
+      <a href="/100-percent-wool-pants/">pants</a><a href="/100-percent-wool-dresses/">dresses</a>
+      <a href="/100-percent-wool-underwear/">underwear</a><a href="/100-percent-wool-underwear-for-women/">underwear for women</a><a href="/100-percent-wool-underwear-for-men/">underwear for men</a>
+      <a href="/100-percent-wool-jackets/">jackets</a><a href="/100-percent-wool-jackets-for-women/">jackets for women</a><a href="/100-percent-wool-jackets-for-men/">jackets for men</a>
+      <a href="/100-percent-wool-tank-tops/">tank tops</a>
+      <a href="/100-percent-wool-socks/">socks</a><a href="/100-percent-wool-socks-for-women/">socks for women</a><a href="/100-percent-wool-socks-for-men/">socks for men</a>
+      <a href="/100-percent-wool-hoodies/">hoodies</a><a href="/100-percent-wool-hoodies-for-women/">hoodies for women</a><a href="/100-percent-wool-hoodies-for-men/">hoodies for men</a>
+      <a href="/100-percent-wool-skirts/">skirts</a>
+      <a href="/100-percent-wool-leggings/">leggings</a><a href="/100-percent-wool-leggings-for-women/">leggings for women</a><a href="/100-percent-wool-leggings-for-men/">leggings for men</a>
+      <a href="/100-percent-wool-accessories/">accessories</a><a href="/100-percent-wool-accessories-for-women/">accessories for women</a><a href="/100-percent-wool-accessories-for-men/">accessories for men</a>
+    </div></details>
+
+    <details><summary>100% cashmere</summary><div class="links">
+      <a href="/100-percent-cashmere-shirts/">shirts</a><a href="/100-percent-cashmere-t-shirts/">t-shirts</a>
+      <a href="/100-percent-cashmere-sweaters/">sweaters</a><a href="/100-percent-cashmere-sweaters-for-women/">sweaters for women</a><a href="/100-percent-cashmere-sweaters-for-men/">sweaters for men</a>
+      <a href="/100-percent-cashmere-pants/">pants</a><a href="/100-percent-cashmere-dresses/">dresses</a><a href="/100-percent-cashmere-jackets/">jackets</a>
+      <a href="/100-percent-cashmere-tank-tops/">tank tops</a><a href="/100-percent-cashmere-hoodies/">hoodies</a><a href="/100-percent-cashmere-accessories/">accessories</a>
+    </div></details>
+
+    <details><summary>100% hemp</summary><div class="links">
+      <a href="/100-percent-hemp-shirts/">shirts</a><a href="/100-percent-hemp-shirts-for-women/">shirts for women</a><a href="/100-percent-hemp-shirts-for-men/">shirts for men</a>
+      <a href="/100-percent-hemp-t-shirts/">t-shirts</a><a href="/100-percent-hemp-pants/">pants</a>
+      <a href="/100-percent-hemp-accessories/">accessories</a><a href="/100-percent-hemp-accessories-for-women/">accessories for women</a><a href="/100-percent-hemp-accessories-for-men/">accessories for men</a>
+    </div></details>
+
+    <details><summary>100% silk</summary><div class="links">
+      <a href="/100-percent-silk-shirts/">shirts</a><a href="/100-percent-silk-dresses/">dresses</a><a href="/100-percent-silk-pajamas/">pajamas</a><a href="/100-percent-silk-skirts/">skirts</a>
+    </div></details>
+
+    <details><summary>100% alpaca</summary><div class="links">
+      <a href="/100-percent-alpaca-sweaters/">sweaters</a><a href="/100-percent-alpaca-jackets/">jackets</a>
+      <a href="/100-percent-alpaca-accessories/">accessories</a><a href="/100-percent-alpaca-accessories-for-women/">accessories for women</a><a href="/100-percent-alpaca-accessories-for-men/">accessories for men</a>
+    </div></details>
+  </div>
+</section>
+
+<section id="brands" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">80 brands</div>
+    <h2>From Gap to Coyuchi, every piece checked the same way.</h2>
+    <p class="lead">Big names and small makers side by side. A brand's page lists only its pieces that pass the rule.</p>
+    <div class="links" style="padding:14px 0 0">
+      <a href="/brands/alicia-adams-alpaca/">Alicia Adams Alpaca</a><a href="/brands/all-cotton-and-linen/">All Cotton and Linen</a><a href="/brands/allwear/">Allwear</a><a href="/brands/banana-republic/">Banana Republic</a><a href="/brands/boden/">Boden</a><a href="/brands/burts-bees-baby/">Burt's Bees Baby</a><a href="/brands/colored-organics/">Colored Organics</a><a href="/brands/cottonique/">Cottonique</a><a href="/brands/coyuchi/">Coyuchi</a><a href="/brands/cuyana/">Cuyana</a><a href="/brands/elle-and-riley/">Elle &amp; Riley</a><a href="/brands/everlane/">Everlane</a><a href="/brands/faherty/">Faherty</a><a href="/brands/fair-indigo/">Fair Indigo</a><a href="/brands/filson/">Filson</a><a href="/brands/flax/">FLAX</a><a href="/brands/frank-and-eileen/">Frank &amp; Eileen</a><a href="/brands/gap/">Gap</a><a href="/brands/harvest-and-mill/">Harvest &amp; Mill</a><a href="/brands/hill-house/">Hill House</a><a href="/brands/ibex/">Ibex</a><a href="/brands/icebreaker/">Icebreaker</a><a href="/brands/industry-of-all-nations/">Industry of All Nations</a><a href="/brands/jungmaven/">Jungmaven</a><a href="/brands/kent/">KENT</a><a href="/brands/kowtow/">Kowtow</a><a href="/brands/lake-pajamas/">Lake Pajamas</a><a href="/brands/lezat/">Lezat</a><a href="/brands/linen-tales/">Linen Tales</a><a href="/brands/little-sleepies/">Little Sleepies</a><a href="/brands/magic-linen/">Magic Linen</a><a href="/brands/marle/">Marle</a><a href="/brands/mate-the-label/">MATE the Label</a><a href="/brands/mightly/">Mightly</a><a href="/brands/misha-and-puff/">Misha &amp; Puff</a><a href="/brands/naadam/">NAADAM</a><a href="/brands/old-navy/">Old Navy</a><a href="/brands/organic-basics/">Organic Basics</a><a href="/brands/outerknown/">Outerknown</a><a href="/brands/pact/">Pact</a><a href="/brands/paka/">PAKA</a><a href="/brands/patagonia/">Patagonia</a><a href="/brands/quince/">Quince</a><a href="/brands/rawganique/">Rawganique</a><a href="/brands/ridge-merino/">Ridge Merino</a><a href="/brands/ryker/">Ryker</a><a href="/brands/smartwool/">Smartwool</a><a href="/brands/subset/">Subset</a><a href="/brands/taylor-stitch/">Taylor Stitch</a><a href="/brands/toad-and-co/">Toad&amp;Co</a><a href="/brands/unbound-merino/">Unbound Merino</a><a href="/brands/wolk/">Wolk</a><a href="/brands/wool-and-prince/">Wool&amp;Prince</a><a href="/brands/woolx/">WoolX</a>
+    </div>
+    <p class="note">Plus Parachute, Cultiver, Weezie, Boll &amp; Branch, LILYSILK, Linoto, Rough Linen and more in the app — brand pages for the newest arrive as they're built.</p>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="eyebrow">Pricing</div>
+    <h2>Free to start. Premium when you're hooked.</h2>
+    <div class="plans">
+      <div class="plan reveal"><div class="eyebrow">Free</div><div class="price">$0</div>
+        <ul><li>3 searches to try it</li><li>Every shop link, no account</li><li>The whole Deals tab</li></ul></div>
+      <div class="plan pro reveal"><div class="eyebrow">Premium</div><div class="price">$4.99<small>/month</small></div><p style="margin:0;color:var(--chocPale)">or $19.99 a year</p>
+        <ul><li>Unlimited searches</li><li>Saved — keep what you love</li><li>Everything in Free</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="partners" class="alt partners">
+  <div class="wrap">
+    <div class="eyebrow">For brands &amp; partners</div>
+    <h2>Purchase-intent traffic, at full price.</h2>
+    <div class="card reveal">
+      <p>Our users open the app to buy one thing: a natural-fiber piece. They arrive on your product page already past the label check, and we never discount, mark up or resell. 34,000+ products from 80 brands are listed today; listing is free and fiber-gated, and we work through Impact, Awin, CJ and brands' own programs.</p>
+      <p style="margin-bottom:0"><a class="btn ghost" href="mailto:partnerships@naturalonly.app">partnerships@naturalonly.app</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="get" class="get">
+  <div class="wrap">
+    <div class="eyebrow">Get the app</div>
+    <h2>Available now on iOS.</h2>
+    <p class="lead" style="margin:0 auto">Android is next. Leave an email and we'll tell you the day it ships.</p>
+    <p><a class="btn" href="https://apps.apple.com/app/id6788215014">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.8 0-1.9-.8-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.1.8 1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7 0 0-2.7-1-2.7-4zM14.1 5.7c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.8-1.4z"/></svg>
+      <span class="two"><small>Download free on the</small>App Store</span></a></p>
     <div class="signup-form">
       <input class="email-input" type="email" placeholder="your@email.com" id="emailInput" />
       <button class="btn-notify" onclick="handleSignup()">Notify me</button>
@@ -650,20 +390,43 @@
     <p class="signup-note">No spam. One email when Android launches.</p>
     <p class="success-msg" id="successMsg">You're on the Android list. We'll be in touch.</p>
   </div>
+</section>
 
-  <footer>
-    <div class="footer-wordmark">
-      <span class="natural">natural</span><span class="only">only</span>
-    </div>
-    <div class="footer-links">
-      <a href="mailto:hello@naturalonly.app">Contact</a>
-      <a href="mailto:partnerships@naturalonly.app">Partnerships</a>
-      <a href="/privacy">Privacy Policy</a>
-      <a href="/terms">Terms of Service</a>
-    </div>
-    <p class="footer-copy">© 2026 CalShep Co LLC · naturalonly</p>
-  </footer>
+<footer>
+  <div class="wrap">
+    <div><a href="mailto:hello@naturalonly.app">Contact</a><a href="mailto:partnerships@naturalonly.app">Partnerships</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div>
+    <div>© 2026 CalShep Co LLC</div>
+  </div>
+</footer>
 
+<script>
+(function(){
+  // light parallax on the phones; off when the user prefers reduced motion
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phones = Array.prototype.slice.call(document.querySelectorAll('.phone[data-depth]'));
+  if(!reduce && phones.length){
+    var ticking=false;
+    function frame(){
+      var vh = window.innerHeight;
+      phones.forEach(function(p){
+        var r = p.getBoundingClientRect();
+        var mid = r.top + r.height/2 - vh/2;
+        var d = parseFloat(p.getAttribute('data-depth'))||12;
+        var t=Math.max(-d,Math.min(d,-mid/vh*d)); p.style.translate = '0 ' + t.toFixed(2) + 'px';
+      });
+      ticking=false;
+    }
+    window.addEventListener('scroll', function(){ if(!ticking){ requestAnimationFrame(frame); ticking=true; } }, {passive:true});
+    frame();
+  }
+  // reveal on scroll
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{rootMargin:'0px 0px -10% 0px'}) : null;
+  document.querySelectorAll('.reveal').forEach(function(el){ io ? io.observe(el) : el.classList.add('in'); });
+  setTimeout(function(){ document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); }); }, 1500);
+})();
+</script>
   <script>
     var SUPABASE_URL = 'https://nmrjhcmqsmasquktihvd.supabase.co';
     var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tcmpoY21xc21hc3F1a3RpaHZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTU2NTIsImV4cCI6MjA5NDE5MTY1Mn0.QuYQYHP-xNgBCHxLkyppP4Uv4gtF27_aeWnFhb_TYdA';
@@ -705,6 +468,5 @@
       }).catch(showSuccess);
     }
   </script>
-
 </body>
 </html>
