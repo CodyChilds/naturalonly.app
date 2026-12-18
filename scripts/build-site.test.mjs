@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll, catalogPageQuery,
-  adsPage, countLine, appSearchLink, fiberGridHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
+  adsPage, countLine, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
   appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION,
   ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS } from './build-site.mjs';
 import { readFileSync } from 'node:fs';
@@ -192,6 +192,43 @@ test('/app above the fold: headline, live count, badge to the App Store, three s
   assert.deepEqual(ADS_SEARCHES, ['linen dress', "men's wool sweater", 'cotton pajamas']);
   for (const m of chips) assert.ok(m[1].startsWith('https://go.naturalonly.app/app?q='), m[1]);
   assert.ok(ADS.indexOf('ads-search') < ADS.indexOf('browse-group'), 'the chips come before the fiber grid');
+});
+
+// ── homepage lists (1.0.11 layout) ───────────────────────────────────────────
+
+test('homepage #browse: one <details> per fiber in fiber order, the first open, indexed pages only', () => {
+  const pages = [
+    ...PAGES,
+    { slug: '100-percent-cotton-shirts', label: '100% cotton shirts', fiber: 'cotton', noun: 'shirts', indexable: true },
+    { slug: '100-percent-cotton-shirts-for-women', label: "100% cotton women's shirts", fiber: 'cotton', noun: 'shirts', gender: 'women', indexable: true },
+  ];
+  const html = browseFibersHtml(pages);
+  const summaries = [...html.matchAll(/<details( open)?><summary>([^<]+)<\/summary><div class="links">/g)].map(m => [m[2], !!m[1]]);
+  assert.deepEqual(summaries, [['100% cotton', true], ['100% linen', false], ['100% wool', false]], 'silk socks is noindex: no silk group');
+  assert.equal(html.split('</div></details>').length - 1, 3);
+  const links = [...html.matchAll(/<a href="([^"]+)" title="[^"]*">([^<]+)<\/a>/g)].map(m => [m[1], m[2]]);
+  assert.deepEqual(links, [
+    ['/100-percent-cotton-shirts/', 'shirts'], ['/100-percent-cotton-shirts-for-women/', 'shirts for women'],
+    ['/100-percent-linen-dresses/', 'dresses'], ['/100-percent-wool-sweaters-men/', 'sweaters for men'],
+  ]);
+  assert.ok(!html.includes('/brands/'));
+});
+
+test('homepage #brands: brand pages only, as one .links row', () => {
+  const html = browseBrandsHtml([...PAGES, { slug: 'brands/gap', label: 'Gap', name: 'Gap', indexable: true }]);
+  assert.match(html, /^\s*<div class="links"[^>]*>/);
+  assert.deepEqual([...html.matchAll(/<a href="([^"]+)" title="[^"]*">([^<]+)<\/a>/g)].map(m => [m[1], m[2]]),
+    [['/brands/flax/', 'FLAX'], ['/brands/gap/', 'Gap']]);
+});
+
+test('index.html carries each list marker once and no hand-written fiber or brand links', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const m of ['<!-- Browse links: written here by scripts/build-site.mjs -->', '<!-- Brand links: written here by scripts/build-site.mjs -->']) {
+    assert.equal(html.split(m).length, 2, m);
+  }
+  assert.ok(html.indexOf('Browse links') > html.indexOf('<section id="browse">') && html.indexOf('Browse links') < html.indexOf('<section id="brands"'));
+  assert.ok(html.indexOf('Brand links') > html.indexOf('<section id="brands"') && html.indexOf('Brand links') < html.indexOf('<section id="pricing"'));
+  assert.doesNotMatch(html, /href="\/(100-percent-|brands\/)/);
 });
 
 test('/app is noindex with no canonical, and not in the sitemap', () => {

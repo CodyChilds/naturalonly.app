@@ -67,12 +67,12 @@ nav .btn{padding:.6rem 1rem;border-radius:11px;font-size:.9rem}
 .phone.b{right:2%;top:110px;transform:rotateY(14deg) rotateX(4deg) rotateZ(3deg) translateZ(40px)}
 .stage:hover .phone.a{transform:rotateY(-8deg) rotateX(2deg) rotateZ(-2deg) translateY(-8px)}
 .stage:hover .phone.b{transform:rotateY(8deg) rotateX(2deg) rotateZ(2deg) translateY(-14px) translateZ(60px)}
-.tag{position:absolute;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:.55rem .8rem;font-size:.85rem;box-shadow:var(--shadowSoft);color:var(--choc);font-weight:500}
+.tag{position:absolute;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:.55rem .8rem;font-size:.85rem;box-shadow:var(--shadowSoft);color:var(--choc);font-weight:500;white-space:nowrap}
 .tag b{font-family:var(--serif);font-weight:400;font-size:1.15rem;display:block;line-height:1}
 .tag.t1{left:-8px;top:470px}
 .tag.t2{right:-4px;top:40px}
 .tag.t3{left:30%;bottom:-6px}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.stage{height:660px;max-width:520px;margin:0 auto}.phone{width:220px}.phone.a{left:0}.phone.b{right:0}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:40px}.stage{height:auto;max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;perspective:none;padding-top:8px}.phone{position:static;width:100%;transform:rotateZ(-2deg)}.phone.b{transform:rotateZ(2deg) translateY(18px)}.stage:hover .phone.a,.stage:hover .phone.b{transform:none}.tag{position:static;grid-column:1 / -1;display:inline-flex;gap:.5rem;align-items:baseline;white-space:nowrap;width:max-content;margin:4px 6px 0 0}.tag b{display:inline;font-size:1rem}.tag.t1,.tag.t2,.tag.t3{left:auto;right:auto;top:auto;bottom:auto}}
 
 /* stats */
 .stats{padding:10px 0 60px}
@@ -272,70 +272,7 @@ footer a{color:var(--chocLight);text-decoration:none;margin-right:1.2rem}
     <h2>100% one fiber, nothing else.</h2>
     <p class="lead">Every list below is a live search in the app, kept current nightly.</p>
 
-    <details open><summary>100% cotton</summary><div class="links">
-      <a href="/100-percent-cotton-shirts/">shirts</a><a href="/100-percent-cotton-shirts-for-women/">shirts for women</a><a href="/100-percent-cotton-shirts-for-men/">shirts for men</a>
-      <a href="/100-percent-cotton-t-shirts/">t-shirts</a><a href="/100-percent-cotton-t-shirts-for-women/">t-shirts for women</a><a href="/100-percent-cotton-t-shirts-for-men/">t-shirts for men</a>
-      <a href="/100-percent-cotton-sweaters/">sweaters</a><a href="/100-percent-cotton-sweaters-for-women/">sweaters for women</a><a href="/100-percent-cotton-sweaters-for-men/">sweaters for men</a>
-      <a href="/100-percent-cotton-pants/">pants</a><a href="/100-percent-cotton-pants-for-women/">pants for women</a><a href="/100-percent-cotton-pants-for-men/">pants for men</a>
-      <a href="/100-percent-cotton-jeans/">jeans</a><a href="/100-percent-cotton-jeans-for-women/">jeans for women</a><a href="/100-percent-cotton-jeans-for-men/">jeans for men</a>
-      <a href="/100-percent-cotton-dresses/">dresses</a>
-      <a href="/100-percent-cotton-underwear/">underwear</a><a href="/100-percent-cotton-underwear-for-women/">underwear for women</a><a href="/100-percent-cotton-underwear-for-men/">underwear for men</a>
-      <a href="/100-percent-cotton-jackets/">jackets</a><a href="/100-percent-cotton-jackets-for-women/">jackets for women</a><a href="/100-percent-cotton-jackets-for-men/">jackets for men</a>
-      <a href="/100-percent-cotton-tank-tops/">tank tops</a><a href="/100-percent-cotton-tank-tops-for-women/">tank tops for women</a><a href="/100-percent-cotton-tank-tops-for-men/">tank tops for men</a>
-      <a href="/100-percent-cotton-shorts/">shorts</a><a href="/100-percent-cotton-shorts-for-women/">shorts for women</a><a href="/100-percent-cotton-shorts-for-men/">shorts for men</a>
-      <a href="/100-percent-cotton-pajamas/">pajamas</a><a href="/100-percent-cotton-pajamas-for-women/">pajamas for women</a><a href="/100-percent-cotton-pajamas-for-men/">pajamas for men</a>
-      <a href="/100-percent-cotton-hoodies/">hoodies</a><a href="/100-percent-cotton-hoodies-for-women/">hoodies for women</a><a href="/100-percent-cotton-hoodies-for-men/">hoodies for men</a>
-      <a href="/100-percent-cotton-sets/">sets</a><a href="/100-percent-cotton-sets-for-women/">sets for women</a><a href="/100-percent-cotton-sets-for-men/">sets for men</a>
-      <a href="/100-percent-cotton-sweatpants/">sweatpants</a><a href="/100-percent-cotton-sweatpants-for-women/">sweatpants for women</a><a href="/100-percent-cotton-sweatpants-for-men/">sweatpants for men</a>
-      <a href="/100-percent-cotton-skirts/">skirts</a><a href="/100-percent-cotton-leggings/">leggings</a>
-      <a href="/100-percent-cotton-accessories/">accessories</a><a href="/100-percent-cotton-accessories-for-women/">accessories for women</a><a href="/100-percent-cotton-accessories-for-men/">accessories for men</a>
-    </div></details>
-
-    <details><summary>100% linen</summary><div class="links">
-      <a href="/100-percent-linen-shirts/">shirts</a><a href="/100-percent-linen-shirts-for-women/">shirts for women</a><a href="/100-percent-linen-shirts-for-men/">shirts for men</a>
-      <a href="/100-percent-linen-pants/">pants</a><a href="/100-percent-linen-pants-for-women/">pants for women</a><a href="/100-percent-linen-pants-for-men/">pants for men</a>
-      <a href="/100-percent-linen-dresses/">dresses</a><a href="/100-percent-linen-jackets/">jackets</a><a href="/100-percent-linen-tank-tops/">tank tops</a>
-      <a href="/100-percent-linen-shorts/">shorts</a><a href="/100-percent-linen-shorts-for-women/">shorts for women</a><a href="/100-percent-linen-shorts-for-men/">shorts for men</a>
-      <a href="/100-percent-linen-pajamas/">pajamas</a><a href="/100-percent-linen-pajamas-for-women/">pajamas for women</a><a href="/100-percent-linen-pajamas-for-men/">pajamas for men</a>
-      <a href="/100-percent-linen-sets/">sets</a><a href="/100-percent-linen-skirts/">skirts</a><a href="/100-percent-linen-accessories/">accessories</a>
-    </div></details>
-
-    <details><summary>100% wool</summary><div class="links">
-      <a href="/100-percent-wool-shirts/">shirts</a><a href="/100-percent-wool-shirts-for-women/">shirts for women</a><a href="/100-percent-wool-shirts-for-men/">shirts for men</a>
-      <a href="/100-percent-wool-t-shirts/">t-shirts</a><a href="/100-percent-wool-t-shirts-for-women/">t-shirts for women</a><a href="/100-percent-wool-t-shirts-for-men/">t-shirts for men</a>
-      <a href="/100-percent-wool-sweaters/">sweaters</a><a href="/100-percent-wool-sweaters-for-women/">sweaters for women</a><a href="/100-percent-wool-sweaters-for-men/">sweaters for men</a>
-      <a href="/100-percent-wool-pants/">pants</a><a href="/100-percent-wool-dresses/">dresses</a>
-      <a href="/100-percent-wool-underwear/">underwear</a><a href="/100-percent-wool-underwear-for-women/">underwear for women</a><a href="/100-percent-wool-underwear-for-men/">underwear for men</a>
-      <a href="/100-percent-wool-jackets/">jackets</a><a href="/100-percent-wool-jackets-for-women/">jackets for women</a><a href="/100-percent-wool-jackets-for-men/">jackets for men</a>
-      <a href="/100-percent-wool-tank-tops/">tank tops</a>
-      <a href="/100-percent-wool-socks/">socks</a><a href="/100-percent-wool-socks-for-women/">socks for women</a><a href="/100-percent-wool-socks-for-men/">socks for men</a>
-      <a href="/100-percent-wool-hoodies/">hoodies</a><a href="/100-percent-wool-hoodies-for-women/">hoodies for women</a><a href="/100-percent-wool-hoodies-for-men/">hoodies for men</a>
-      <a href="/100-percent-wool-skirts/">skirts</a>
-      <a href="/100-percent-wool-leggings/">leggings</a><a href="/100-percent-wool-leggings-for-women/">leggings for women</a><a href="/100-percent-wool-leggings-for-men/">leggings for men</a>
-      <a href="/100-percent-wool-accessories/">accessories</a><a href="/100-percent-wool-accessories-for-women/">accessories for women</a><a href="/100-percent-wool-accessories-for-men/">accessories for men</a>
-    </div></details>
-
-    <details><summary>100% cashmere</summary><div class="links">
-      <a href="/100-percent-cashmere-shirts/">shirts</a><a href="/100-percent-cashmere-t-shirts/">t-shirts</a>
-      <a href="/100-percent-cashmere-sweaters/">sweaters</a><a href="/100-percent-cashmere-sweaters-for-women/">sweaters for women</a><a href="/100-percent-cashmere-sweaters-for-men/">sweaters for men</a>
-      <a href="/100-percent-cashmere-pants/">pants</a><a href="/100-percent-cashmere-dresses/">dresses</a><a href="/100-percent-cashmere-jackets/">jackets</a>
-      <a href="/100-percent-cashmere-tank-tops/">tank tops</a><a href="/100-percent-cashmere-hoodies/">hoodies</a><a href="/100-percent-cashmere-accessories/">accessories</a>
-    </div></details>
-
-    <details><summary>100% hemp</summary><div class="links">
-      <a href="/100-percent-hemp-shirts/">shirts</a><a href="/100-percent-hemp-shirts-for-women/">shirts for women</a><a href="/100-percent-hemp-shirts-for-men/">shirts for men</a>
-      <a href="/100-percent-hemp-t-shirts/">t-shirts</a><a href="/100-percent-hemp-pants/">pants</a>
-      <a href="/100-percent-hemp-accessories/">accessories</a><a href="/100-percent-hemp-accessories-for-women/">accessories for women</a><a href="/100-percent-hemp-accessories-for-men/">accessories for men</a>
-    </div></details>
-
-    <details><summary>100% silk</summary><div class="links">
-      <a href="/100-percent-silk-shirts/">shirts</a><a href="/100-percent-silk-dresses/">dresses</a><a href="/100-percent-silk-pajamas/">pajamas</a><a href="/100-percent-silk-skirts/">skirts</a>
-    </div></details>
-
-    <details><summary>100% alpaca</summary><div class="links">
-      <a href="/100-percent-alpaca-sweaters/">sweaters</a><a href="/100-percent-alpaca-jackets/">jackets</a>
-      <a href="/100-percent-alpaca-accessories/">accessories</a><a href="/100-percent-alpaca-accessories-for-women/">accessories for women</a><a href="/100-percent-alpaca-accessories-for-men/">accessories for men</a>
-    </div></details>
+    <!-- Browse links: written here by scripts/build-site.mjs -->
   </div>
 </section>
 
@@ -344,9 +281,7 @@ footer a{color:var(--chocLight);text-decoration:none;margin-right:1.2rem}
     <div class="eyebrow">80 brands</div>
     <h2>From Gap to Coyuchi, every piece checked the same way.</h2>
     <p class="lead">Big names and small makers side by side. A brand's page lists only its pieces that pass the rule.</p>
-    <div class="links" style="padding:14px 0 0">
-      <a href="/brands/alicia-adams-alpaca/">Alicia Adams Alpaca</a><a href="/brands/all-cotton-and-linen/">All Cotton and Linen</a><a href="/brands/allwear/">Allwear</a><a href="/brands/banana-republic/">Banana Republic</a><a href="/brands/boden/">Boden</a><a href="/brands/burts-bees-baby/">Burt's Bees Baby</a><a href="/brands/colored-organics/">Colored Organics</a><a href="/brands/cottonique/">Cottonique</a><a href="/brands/coyuchi/">Coyuchi</a><a href="/brands/cuyana/">Cuyana</a><a href="/brands/elle-and-riley/">Elle &amp; Riley</a><a href="/brands/everlane/">Everlane</a><a href="/brands/faherty/">Faherty</a><a href="/brands/fair-indigo/">Fair Indigo</a><a href="/brands/filson/">Filson</a><a href="/brands/flax/">FLAX</a><a href="/brands/frank-and-eileen/">Frank &amp; Eileen</a><a href="/brands/gap/">Gap</a><a href="/brands/harvest-and-mill/">Harvest &amp; Mill</a><a href="/brands/hill-house/">Hill House</a><a href="/brands/ibex/">Ibex</a><a href="/brands/icebreaker/">Icebreaker</a><a href="/brands/industry-of-all-nations/">Industry of All Nations</a><a href="/brands/jungmaven/">Jungmaven</a><a href="/brands/kent/">KENT</a><a href="/brands/kowtow/">Kowtow</a><a href="/brands/lake-pajamas/">Lake Pajamas</a><a href="/brands/lezat/">Lezat</a><a href="/brands/linen-tales/">Linen Tales</a><a href="/brands/little-sleepies/">Little Sleepies</a><a href="/brands/magic-linen/">Magic Linen</a><a href="/brands/marle/">Marle</a><a href="/brands/mate-the-label/">MATE the Label</a><a href="/brands/mightly/">Mightly</a><a href="/brands/misha-and-puff/">Misha &amp; Puff</a><a href="/brands/naadam/">NAADAM</a><a href="/brands/old-navy/">Old Navy</a><a href="/brands/organic-basics/">Organic Basics</a><a href="/brands/outerknown/">Outerknown</a><a href="/brands/pact/">Pact</a><a href="/brands/paka/">PAKA</a><a href="/brands/patagonia/">Patagonia</a><a href="/brands/quince/">Quince</a><a href="/brands/rawganique/">Rawganique</a><a href="/brands/ridge-merino/">Ridge Merino</a><a href="/brands/ryker/">Ryker</a><a href="/brands/smartwool/">Smartwool</a><a href="/brands/subset/">Subset</a><a href="/brands/taylor-stitch/">Taylor Stitch</a><a href="/brands/toad-and-co/">Toad&amp;Co</a><a href="/brands/unbound-merino/">Unbound Merino</a><a href="/brands/wolk/">Wolk</a><a href="/brands/wool-and-prince/">Wool&amp;Prince</a><a href="/brands/woolx/">WoolX</a>
-    </div>
+    <!-- Brand links: written here by scripts/build-site.mjs -->
     <p class="note">Plus Parachute, Cultiver, Weezie, Boll &amp; Branch, LILYSILK, Linoto, Rough Linen and more in the app — brand pages for the newest arrive as they're built.</p>
   </div>
 </section>

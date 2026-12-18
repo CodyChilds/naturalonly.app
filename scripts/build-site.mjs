@@ -731,29 +731,38 @@ export function appleAppSiteAssociation() {
 // ── main ─────────────────────────────────────────────────────────────────────
 
 const BROWSE_MARKER = '<!-- Browse links: written here by scripts/build-site.mjs -->';
+const BRANDS_MARKER = '<!-- Brand links: written here by scripts/build-site.mjs -->';
 
 const browseLink = (p, text) => `<a class="browse-link" href="/${p.slug}/" title="${esc(p.label)}">${esc(text)}</a>`;
-
-/** The fiber grid: indexed fiber pages grouped by fiber. The homepage's Browse section and /app both show it. */
-export function fiberGridHtml(pages) {
+const chipLink = (p, text) => `<a href="/${p.slug}/" title="${esc(p.label)}">${esc(text)}</a>`;
+const fiberGroups = pages => {
   const fiberPages = pages.filter(p => p.fiber && p.indexable);
-  const groups = FAMILIES.map(([f]) => [f, fiberPages.filter(p => p.fiber === f)]).filter(([, ps]) => ps.length);
-  return groups.map(([f, ps]) => `      <div class="browse-group">
+  return FAMILIES.map(([f]) => [f, fiberPages.filter(p => p.fiber === f)]).filter(([, ps]) => ps.length);
+};
+const fiberLinkText = p => p.gender ? `${p.noun} for ${p.gender}` : p.noun;
+
+/** The fiber grid: indexed fiber pages grouped by fiber, as /app shows it. */
+export function fiberGridHtml(pages) {
+  return fiberGroups(pages).map(([f, ps]) => `      <div class="browse-group">
         <p class="browse-fiber">100% ${esc(f)}</p>
         <div class="browse-grid">
-${ps.map(p => `          ${browseLink(p, p.gender ? `${p.noun} for ${p.gender}` : p.noun)}`).join('\n')}
+${ps.map(p => `          ${browseLink(p, fiberLinkText(p))}`).join('\n')}
         </div>
       </div>`).join('\n');
 }
 
-/** The homepage Browse section's links: the fiber grid, then every brand page, alphabetical. */
-function browseHtml(pages) {
-  const brandsHtml = pages.filter(p => p.name).map(p => `        ${browseLink(p, p.name)}`).join('\n');
-  return `${fiberGridHtml(pages)}
-      <p class="section-label" style="margin-top:2.5rem; margin-bottom:1rem;">By brand</p>
-      <div class="browse-grid">
-${brandsHtml}
-      </div>`;
+/** The homepage #browse lists (1.0.11 layout, 12/18): one <details> per fiber, the first (cotton) open. */
+export function browseFibersHtml(pages) {
+  return fiberGroups(pages).map(([f, ps], i) => `    <details${i === 0 ? ' open' : ''}><summary>100% ${esc(f)}</summary><div class="links">
+${ps.map(p => `      ${chipLink(p, fiberLinkText(p))}`).join('\n')}
+    </div></details>`).join('\n');
+}
+
+/** The homepage #brands chips: every brand page, in page order (alphabetical). */
+export function browseBrandsHtml(pages) {
+  return `    <div class="links" style="padding:14px 0 0">
+${pages.filter(p => p.name).map(p => `      ${chipLink(p, p.name)}`).join('\n')}
+    </div>`;
 }
 
 // /app is noindex (ad traffic only) and left out of the sitemap: a noindex URL
@@ -813,12 +822,14 @@ async function main() {
   const clash = slugs.find((x, i) => slugs.indexOf(x) !== i);
   if (clash) throw new Error(`two pages share the URL /${clash}/`);
 
-  // index.html's Browse section is written at the Browse marker, when the page has
-  // one, from the pages built: fiber pages grouped by fiber, brands alphabetical.
-  // The 1.0.11 home page (12/18) lists its fiber and brand links by hand instead,
-  // so every generated-page link in index.html must still be a page this build makes.
+  // index.html's #browse and #brands lists are written at their markers, from the
+  // pages built: fiber pages grouped by fiber, brands alphabetical. Any other
+  // generated-page link in index.html must still be a page this build makes.
   const built = new Set(pages.map(p => `/${p.slug}/`));
   const source = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  for (const m of [BROWSE_MARKER, BRANDS_MARKER]) {
+    if (source.split(m).length !== 2) throw new Error(`index.html must carry the marker ${m} exactly once`);
+  }
   const linked = [...source.matchAll(/href="(\/(?:100-percent-[a-z-]+|brands\/[a-z0-9-]+)\/)"/g)].map(m => m[1]);
   const dangling = linked.filter(l => !built.has(l));
   if (dangling.length) throw new Error(`index.html links pages this build does not make: ${dangling.join(', ')}`);
@@ -834,7 +845,7 @@ async function main() {
   for (const d of STATIC_DIRS) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(out, d), { recursive: true });
   // index.html gets the same pixel as the generated pages, from this one copy.
   if (!source.includes(PIXEL_MARKER) || !source.includes('</body>')) throw new Error('index.html is missing the pixel marker comment or </body>');
-  writeHtml(path.join(out, 'index.html'), source.replace(BROWSE_MARKER, () => browseHtml(pages))
+  writeHtml(path.join(out, 'index.html'), source.replace(BROWSE_MARKER, () => browseFibersHtml(pages)).replace(BRANDS_MARKER, () => browseBrandsHtml(pages))
     .replace(PIXEL_MARKER, PIXEL_HEAD).replace('</body>', `  ${PIXEL_EVENTS}\n</body>`));
   for (const p of pages) {
     fs.mkdirSync(path.join(out, p.slug), { recursive: true });
