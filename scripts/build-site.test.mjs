@@ -231,6 +231,31 @@ test('index.html carries each list marker once and no hand-written fiber or bran
   assert.doesNotMatch(html, /href="\/(100-percent-|brands\/)/);
 });
 
+test('home page link preview: og and twitter tags, a 1200×630 og.png, the Smart App Banner', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const head = html.slice(0, html.indexOf('</head>'));
+  const meta = (attr, key) => {
+    const all = [...head.matchAll(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`, 'g'))];
+    assert.equal(all.length, 1, `${key} once`);
+    return all[0][1];
+  };
+  assert.equal(meta('property', 'og:title'), 'naturalonly — natural fiber clothing &amp; home');
+  assert.match(meta('property', 'og:description'), /^Search \d+ brands and [\d,]+\+ products in natural fibers: cotton, linen, wool, silk, hemp and alpaca\. Deals included\. Free on the App Store\.$/);
+  assert.equal(meta('property', 'og:url'), 'https://naturalonly.app/');
+  assert.equal(meta('property', 'og:type'), 'website');
+  assert.equal(meta('property', 'og:image'), 'https://naturalonly.app/img/og.png');
+  assert.equal(meta('property', 'og:image:width'), '1200');
+  assert.equal(meta('property', 'og:image:height'), '630');
+  assert.equal(meta('name', 'twitter:card'), 'summary_large_image');
+  assert.equal(meta('name', 'twitter:image'), 'https://naturalonly.app/img/og.png');
+  assert.equal(meta('name', 'apple-itunes-app'), 'app-id=6788215014');
+  // the file itself: a PNG whose IHDR says 1200 × 630, small enough for iMessage and X (< 5 MB)
+  const png = readFileSync(new URL('../img/og.png', import.meta.url));
+  assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  assert.ok(png.length < 5_000_000, `${png.length} bytes`);
+});
+
 test('/app is noindex with no canonical, and not in the sitemap', () => {
   assert.ok(ADS.includes('<meta name="robots" content="noindex, follow">'));
   assert.ok(!ADS.includes('rel="canonical"'));
