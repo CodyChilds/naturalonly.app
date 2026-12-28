@@ -684,7 +684,7 @@ export function fillCounts(html, pieces, brands) {
 
 /** The /app page. Pure; tested. */
 export function adsPage({ pieces, brands, grid, updated }) {
-  const title = 'naturalonly — 100% natural-fiber clothing, one search';
+  const title = 'naturalonly — clothing, home & kitchen in natural fibers';
   const description = `${countLine(pieces, brands)} Every listing checked for polyester, nylon and acrylic.`;
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -698,6 +698,14 @@ export function adsPage({ pieces, brands, grid, updated }) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${SITE}/${ADS_SLUG}/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="${SITE}/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The naturalonly app: search results and the Deals tab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:image" content="${SITE}/img/og.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">

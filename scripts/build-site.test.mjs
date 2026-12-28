@@ -218,7 +218,7 @@ test('index.html: every count is a token, filled with the /app figures', () => {
   assert.equal(src.split('{{LIVE_BRANDS}}').length - 1, 5);
   const out = fillCounts(src, 44_263, 81);
   assert.doesNotMatch(out, /\{\{LIVE_/);
-  assert.ok(out.includes('100% natural fibers. 44,000+ products from 80+ brands, every label read for you.'));
+  assert.ok(out.includes('100% natural fibers, and kitchen gear with no nonstick coatings. 44,000+ products from 80+ brands, every label read for you.'));
   assert.ok(out.includes('Search 80+ brands and 44,000+ products in natural fibers'));
   assert.ok(out.includes('<b>44,000+</b><span>products, each one checked'));
   assert.ok(out.includes('<div class="eyebrow">80+ brands</div>'));
@@ -290,8 +290,11 @@ test('home page link preview: og and twitter tags, a 1200×630 og.png, the Smart
     assert.equal(all.length, 1, `${key} once`);
     return all[0][1];
   };
-  assert.equal(meta('property', 'og:title'), 'naturalonly — natural fiber clothing &amp; home');
-  assert.match(meta('property', 'og:description'), /^Search \{\{LIVE_BRANDS\}\} brands and \{\{LIVE_PRODUCTS\}\} products in natural fibers: cotton, linen, wool, silk, hemp and alpaca\. Deals included\. Free on the App Store\.$/);
+  assert.equal(meta('property', 'og:title'), 'naturalonly — clothing, home &amp; kitchen in natural fibers');
+  assert.equal(meta('name', 'twitter:title'), 'naturalonly — clothing, home &amp; kitchen in natural fibers');
+  assert.match(head, /<title>naturalonly — clothing, home &amp; kitchen in natural fibers<\/title>/);
+  assert.match(meta('name', 'description'), /, and kitchen gear with no nonstick coatings\. /);
+  assert.match(meta('property', 'og:description'), /^Search \{\{LIVE_BRANDS\}\} brands and \{\{LIVE_PRODUCTS\}\} products in natural fibers: cotton, linen, wool, silk, hemp and alpaca, and kitchen in cast iron, steel and wood\. Deals included\. Free on the App Store\.$/);
   assert.equal(meta('property', 'og:url'), 'https://naturalonly.app/');
   assert.equal(meta('property', 'og:type'), 'website');
   assert.equal(meta('property', 'og:image'), 'https://naturalonly.app/img/og.png');
@@ -305,6 +308,27 @@ test('home page link preview: og and twitter tags, a 1200×630 og.png, the Smart
   assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG');
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
   assert.ok(png.length < 5_000_000, `${png.length} bytes`);
+});
+
+test('/app link preview: the clothing, home & kitchen title, og:image 1200×630, og:url with the slash, the large card', () => {
+  const head = ADS.slice(0, ADS.indexOf('</head>'));
+  const meta = (attr, key) => {
+    const all = [...head.matchAll(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`, 'g'))];
+    assert.equal(all.length, 1, `${key} once`);
+    return all[0][1];
+  };
+  const T = 'naturalonly — clothing, home &amp; kitchen in natural fibers';
+  assert.match(head, new RegExp(`<title>${T}</title>`));
+  assert.equal(meta('property', 'og:title'), T);
+  assert.equal(meta('name', 'twitter:title'), T);
+  assert.equal(meta('property', 'og:image'), 'https://naturalonly.app/img/og.png');
+  assert.equal(meta('property', 'og:image:width'), '1200');
+  assert.equal(meta('property', 'og:image:height'), '630');
+  assert.equal(meta('property', 'og:url'), 'https://naturalonly.app/app/');
+  assert.equal(meta('property', 'og:type'), 'website');
+  assert.equal(meta('name', 'twitter:card'), 'summary_large_image');
+  assert.equal(meta('name', 'twitter:image'), 'https://naturalonly.app/img/og.png');
+  assert.ok(!ADS.includes('one search'), 'the old title is gone');
 });
 
 test('/app is noindex with no canonical, and not in the sitemap', () => {
