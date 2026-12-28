@@ -351,6 +351,20 @@ export function catalogPageQuery(size, after) {
   return `products?select=${CATALOG_COLS}&is_active=eq.true&department=eq.apparel${after ? `&id=gt.${after}` : ''}&order=id&limit=${size}`;
 }
 
+/**
+ * One page of every live row, all departments (apparel, home, kitchen): id and
+ * brand only, for the site-wide counts (readLiveCounts). Pure; tested.
+ */
+export function liveCountPageQuery(size, after) {
+  return `products?select=id,brand&is_active=eq.true${after ? `&id=gt.${after}` : ''}&order=id&limit=${size}`;
+}
+
+async function readLiveCounts(key) {
+  const rows = await readAll((size, after) => rest(liveCountPageQuery(size, after), key));
+  if (rows.length < MIN_LIVE_ROWS) throw new Error(`only ${rows.length} live rows counted (expected ≥ ${MIN_LIVE_ROWS}) — refusing to build`);
+  return { pieces: rows.length, brands: new Set(rows.map(r => r.brand)).size };
+}
+
 async function readCatalog(key) {
   const rows = await readAll((size, after) => rest(catalogPageQuery(size, after), key));
   if (rows.length < MIN_LIVE_ROWS) throw new Error(`only ${rows.length} live rows read (expected ≥ ${MIN_LIVE_ROWS}) — refusing to build`);
@@ -614,8 +628,9 @@ ${shown.map(s => card(s, { showBrand: false, showFabric: true })).join('\n')}
 // utm_* params on the landing URL ride along on the App Store and app links.
 
 export const ADS_SLUG = 'app';
-export const ADS_SEARCHES = ['linen dress', "men's wool sweater", 'cotton pajamas'];
+export const ADS_SEARCHES = ['linen dress', "men's wool sweater", 'linen sheets', 'cast iron skillet'];
 const ADS_HEADLINE = '100% natural fibers. No polyester, no nylon, no acrylic.';
+const ADS_SUB = 'Clothing and home textiles in 100% natural fibers, plus cookware and kitchen tools with no nonstick coatings and no plastic touching food.';
 const ELASTANE_NOTE = 'A small amount of elastane (up to 10%) is allowed for stretch. The 100% pages on this site list single-fiber pieces only.';
 export const APP_LINK_HOST = 'https://go.naturalonly.app';
 
@@ -624,10 +639,36 @@ export function appSearchLink(query) {
   return `${APP_LINK_HOST}/app?q=${encodeURIComponent(query)}`;
 }
 
-/** "28,000+ pieces from 60 brands": pieces rounded down to the thousand, so the claim stays true; brands exact. */
+/**
+ * The site's one count, every live row in every department (readLiveCounts):
+ * pieces rounded down to the thousand ("44,000+"), brands down to the ten
+ * ("80+"), so each claim stays true until the next build. Small numbers exact.
+ */
+export function countFigures(pieces, brands) {
+  return {
+    pieces: pieces >= 1000 ? `${(Math.floor(pieces / 1000) * 1000).toLocaleString('en-US')}+` : pieces.toLocaleString('en-US'),
+    brands: brands >= 10 ? `${Math.floor(brands / 10) * 10}+` : String(brands),
+  };
+}
+
+/** "44,000+ pieces from 80+ brands. Search anything." (countFigures). */
 export function countLine(pieces, brands) {
-  const n = pieces >= 1000 ? `${(Math.floor(pieces / 1000) * 1000).toLocaleString('en-US')}+` : pieces.toLocaleString('en-US');
-  return `${n} ${pieces === 1 ? 'piece' : 'pieces'} from ${plural(brands, 'brand')}. Search anything.`;
+  const f = countFigures(pieces, brands);
+  return `${f.pieces} ${pieces === 1 ? 'piece' : 'pieces'} from ${f.brands} ${brands === 1 ? 'brand' : 'brands'}. Search anything.`;
+}
+
+/**
+ * index.html's counts: {{LIVE_PRODUCTS}} and {{LIVE_BRANDS}} become the same
+ * figures as /app (countFigures). Throws when the page carries neither, or
+ * when a token is left over. Pure; tested.
+ */
+export const COUNT_TOKENS = { pieces: '{{LIVE_PRODUCTS}}', brands: '{{LIVE_BRANDS}}' };
+export function fillCounts(html, pieces, brands) {
+  if (!html.includes(COUNT_TOKENS.pieces) || !html.includes(COUNT_TOKENS.brands)) throw new Error('index.html must carry {{LIVE_PRODUCTS}} and {{LIVE_BRANDS}}');
+  const f = countFigures(pieces, brands);
+  const out = html.split(COUNT_TOKENS.pieces).join(f.pieces).split(COUNT_TOKENS.brands).join(f.brands);
+  if (/\{\{LIVE_[A-Z]+\}\}/.test(out)) throw new Error('index.html has an unknown {{LIVE_…}} token');
+  return out;
 }
 
 /** The /app page. Pure; tested. */
@@ -658,7 +699,7 @@ export function adsPage({ pieces, brands, grid, updated }) {
   </nav>
   <header class="ads-hero">
     <h1 class="ads-headline">${esc(ADS_HEADLINE)}</h1>
-    <p class="ads-count">${esc(countLine(pieces, brands))}</p>
+    <p class="ads-count">${esc(`${ADS_SUB} ${countLine(pieces, brands)}`)}</p>
     <a class="ads-badge" href="${APP_STORE}"><img src="/app-store-badge.svg" alt="Download on the App Store" width="180" height="60"></a>
     <p class="ads-try">Try a search</p>
     <div class="ads-searches">
@@ -783,6 +824,7 @@ async function main() {
   if (!key) throw new Error('SUPABASE_ANON_KEY is not set');
 
   const { rows, brands } = await readCatalog(key);
+  const live = await readLiveCounts(key);   // every department: /app and index.html
   for (const r of rows) r.purity = purity(r.material, r.description);
   const blurbFile = path.join(ROOT, 'data', 'brands.json');
   const blurbs = fs.existsSync(blurbFile) ? JSON.parse(fs.readFileSync(blurbFile, 'utf8')) : {};
@@ -845,13 +887,13 @@ async function main() {
   for (const d of STATIC_DIRS) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(out, d), { recursive: true });
   // index.html gets the same pixel as the generated pages, from this one copy.
   if (!source.includes(PIXEL_MARKER) || !source.includes('</body>')) throw new Error('index.html is missing the pixel marker comment or </body>');
-  writeHtml(path.join(out, 'index.html'), source.replace(BROWSE_MARKER, () => browseFibersHtml(pages)).replace(BRANDS_MARKER, () => browseBrandsHtml(pages))
+  writeHtml(path.join(out, 'index.html'), fillCounts(source, live.pieces, live.brands).replace(BROWSE_MARKER, () => browseFibersHtml(pages)).replace(BRANDS_MARKER, () => browseBrandsHtml(pages))
     .replace(PIXEL_MARKER, PIXEL_HEAD).replace('</body>', `  ${PIXEL_EVENTS}\n</body>`));
   for (const p of pages) {
     fs.mkdirSync(path.join(out, p.slug), { recursive: true });
     writeHtml(path.join(out, p.slug, 'index.html'), p.html);
   }
-  const ads = adsPage({ pieces: rows.length, brands: byBrand.size, grid: fiberGridHtml(pages), updated });
+  const ads = adsPage({ pieces: live.pieces, brands: live.brands, grid: fiberGridHtml(pages), updated });
   fs.mkdirSync(path.join(out, ads.slug), { recursive: true });
   writeHtml(path.join(out, ads.slug, 'index.html'), ads.html);
   fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap(pages, now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })));
@@ -865,7 +907,7 @@ async function main() {
   console.log(`\n  ${rows.length.toLocaleString('en-US')} live rows · purity ${JSON.stringify(tally)}\n`);
   for (const p of pages) console.log(`  ${p.indexable ? 'index  ' : 'NOINDEX'}  ${String(p.styles).padStart(5)} styles  ${String(p.brands).padStart(3)} brands  /${p.slug}/`);
   const n = pages.filter(p => p.indexable).length;
-  console.log(`\n  wrote ${pages.length} pages to ${out}: ${n} indexed, ${pages.length - n} noindex · ${plans.length} fiber, ${brandNames.length} brand · /app/ (noindex): ${countLine(rows.length, byBrand.size)}\n`);
+  console.log(`\n  wrote ${pages.length} pages to ${out}: ${n} indexed, ${pages.length - n} noindex · ${plans.length} fiber, ${brandNames.length} brand · /app/ (noindex): ${countLine(live.pieces, live.brands)} (${live.pieces} rows, ${live.brands} brands, all departments)\n`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -5,8 +5,8 @@
  *   node scripts/build-site.test.mjs
  */
 import assert from 'node:assert/strict';
-import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll, catalogPageQuery,
-  adsPage, countLine, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
+import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll, catalogPageQuery, liveCountPageQuery,
+  adsPage, countLine, countFigures, fillCounts, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
   appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION,
   ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS } from './build-site.mjs';
 import { readFileSync } from 'node:fs';
@@ -169,13 +169,39 @@ const PAGES = [
   { slug: '100-percent-silk-socks', label: '100% silk socks', fiber: 'silk', noun: 'socks', indexable: false },
   { slug: 'brands/flax', label: 'FLAX', name: 'FLAX', indexable: true },
 ];
-const ADS = adsPage({ pieces: 27_946, brands: 60, grid: fiberGridHtml(PAGES), updated: 'November 14, 2026' }).html;
+const ADS = adsPage({ pieces: 44_263, brands: 81, grid: fiberGridHtml(PAGES), updated: 'November 14, 2026' }).html;
 
-test('count line: pieces rounded down to the thousand, never up', () => {
-  assert.equal(countLine(28_412, 60), '28,000+ pieces from 60 brands. Search anything.');
-  assert.equal(countLine(27_999, 61), '27,000+ pieces from 61 brands. Search anything.');
+test('count line: pieces rounded down to the thousand, brands down to the ten, never up', () => {
+  assert.equal(countLine(44_263, 81), '44,000+ pieces from 80+ brands. Search anything.');
+  assert.equal(countLine(27_999, 79), '27,000+ pieces from 70+ brands. Search anything.');
+  assert.equal(countLine(28_000, 10), '28,000+ pieces from 10+ brands. Search anything.');
   assert.equal(countLine(28_000, 1), '28,000+ pieces from 1 brand. Search anything.');
   assert.equal(countLine(640, 3), '640 pieces from 3 brands. Search anything.');
+  assert.deepEqual(countFigures(44_263, 81), { pieces: '44,000+', brands: '80+' });
+});
+
+test('one count for the whole site: every live row, all departments (not the apparel-only catalog read)', () => {
+  assert.equal(liveCountPageQuery(1000), 'products?select=id,brand&is_active=eq.true&order=id&limit=1000');
+  assert.equal(liveCountPageQuery(500, 'abc'), 'products?select=id,brand&is_active=eq.true&id=gt.abc&order=id&limit=500');
+  assert.doesNotMatch(liveCountPageQuery(1000), /department/);
+  assert.match(catalogPageQuery(1000), /department=eq\.apparel/, 'the fiber and brand pages stay apparel only');
+});
+
+test('index.html: every count is a token, filled with the /app figures', () => {
+  const src = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /\d{1,3},\d{3}\+|\b\d+\+? brands\b|<b>\d+<\/b><span>brands/, 'no hand-written count left');
+  assert.equal(src.split('{{LIVE_PRODUCTS}}').length - 1, 4);
+  assert.equal(src.split('{{LIVE_BRANDS}}').length - 1, 5);
+  const out = fillCounts(src, 44_263, 81);
+  assert.doesNotMatch(out, /\{\{LIVE_/);
+  assert.ok(out.includes('100% natural fibers. 44,000+ products from 80+ brands, every label read for you.'));
+  assert.ok(out.includes('Search 80+ brands and 44,000+ products in natural fibers'));
+  assert.ok(out.includes('<b>44,000+</b><span>products, each one checked'));
+  assert.ok(out.includes('<div class="eyebrow">80+ brands</div>'));
+  assert.ok(out.includes('<b>80+</b><span>brands, from Gap to Coyuchi'));
+  assert.ok(out.includes('44,000+ products from 80+ brands are listed today'));
+  assert.throws(() => fillCounts('<p>no tokens</p>', 1, 1), /must carry/);
+  assert.throws(() => fillCounts('{{LIVE_PRODUCTS}} {{LIVE_BRANDS}} {{LIVE_TYPO}}', 1, 1), /unknown/);
 });
 
 test('app search links are the go. host\'s /app?q=, query encoded (a different host: same-domain universal links stay in Safari)', () => {
@@ -183,13 +209,14 @@ test('app search links are the go. host\'s /app?q=, query encoded (a different h
   assert.equal(appSearchLink('linen dress'), 'https://go.naturalonly.app/app?q=linen%20dress');
 });
 
-test('/app above the fold: headline, live count, badge to the App Store, three search chips', () => {
+test('/app above the fold: headline, sub line with the live count, badge to the App Store, four search chips', () => {
   assert.ok(ADS.includes('<h1 class="ads-headline">100% natural fibers. No polyester, no nylon, no acrylic.</h1>'));
-  assert.ok(ADS.includes('27,000+ pieces from 60 brands. Search anything.'));
+  assert.ok(ADS.includes('<p class="ads-count">Clothing and home textiles in 100% natural fibers, plus cookware and kitchen tools with no nonstick coatings and no plastic touching food. 44,000+ pieces from 80+ brands. Search anything.</p>'));
+  assert.ok(ADS.includes('<meta property="og:description" content="44,000+ pieces from 80+ brands. Search anything. Every listing checked for polyester, nylon and acrylic.">'));
   assert.match(ADS, /<a class="ads-badge" href="https:\/\/apps\.apple\.com\/app\/naturalonly\/id6788215014"><img src="\/app-store-badge\.svg" alt="Download on the App Store"/);
   const chips = [...ADS.matchAll(/<a class="ads-search" href="([^"]+)" data-search>([^<]+)<\/a>/g)];
   assert.deepEqual(chips.map(m => m[2].replace(/&#39;/g, "'")), ADS_SEARCHES);
-  assert.deepEqual(ADS_SEARCHES, ['linen dress', "men's wool sweater", 'cotton pajamas']);
+  assert.deepEqual(ADS_SEARCHES, ['linen dress', "men's wool sweater", 'linen sheets', 'cast iron skillet']);
   for (const m of chips) assert.ok(m[1].startsWith('https://go.naturalonly.app/app?q='), m[1]);
   assert.ok(ADS.indexOf('ads-search') < ADS.indexOf('browse-group'), 'the chips come before the fiber grid');
 });
@@ -240,7 +267,7 @@ test('home page link preview: og and twitter tags, a 1200×630 og.png, the Smart
     return all[0][1];
   };
   assert.equal(meta('property', 'og:title'), 'naturalonly — natural fiber clothing &amp; home');
-  assert.match(meta('property', 'og:description'), /^Search \d+ brands and [\d,]+\+ products in natural fibers: cotton, linen, wool, silk, hemp and alpaca\. Deals included\. Free on the App Store\.$/);
+  assert.match(meta('property', 'og:description'), /^Search \{\{LIVE_BRANDS\}\} brands and \{\{LIVE_PRODUCTS\}\} products in natural fibers: cotton, linen, wool, silk, hemp and alpaca\. Deals included\. Free on the App Store\.$/);
   assert.equal(meta('property', 'og:url'), 'https://naturalonly.app/');
   assert.equal(meta('property', 'og:type'), 'website');
   assert.equal(meta('property', 'og:image'), 'https://naturalonly.app/img/og.png');
