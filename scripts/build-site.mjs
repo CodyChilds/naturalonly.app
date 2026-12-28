@@ -253,6 +253,16 @@ const WHY = {
 const GENDERS = [['W', 'women'], ['M', 'men']];
 
 /**
+ * A gendered page's order: styles for that gender only first, then unisex
+ * ones, each keeping toStyles' order. Many-colour unisex styles (Rough Linen's
+ * robes) otherwise led /100-percent-linen-pajamas-for-men/. Pure; tested.
+ */
+export function ownGenderFirst(styles, g) {
+  const own = s => s.g.length === 1 && s.g[0] === g;
+  return [...styles.filter(own), ...styles.filter(s => !own(s))];
+}
+
+/**
  * Which fiber × category (× gender) pages to build, each with its styles:
  * every combination with MIN_STYLES single-fiber styles, the curated ones
  * whatever their count, and the gender pair where both sides reach MIN_STYLES.
@@ -274,7 +284,7 @@ function planFiberPages(rows, brands) {
       const base = { fiber, noun: c.noun, slug: `100-percent-${fiber}-${slugify(c.noun)}`, label: `100% ${key}`, why: WHY[key], styles };
       plans.push(base);
       if (styles.length < MIN_STYLES) continue;
-      const sides = GENDERS.map(([g, word]) => ({ word, styles: toStyles(qualifying.filter(r => (r.gender || []).includes(g)), brands) }));
+      const sides = GENDERS.map(([g, word]) => ({ word, styles: ownGenderFirst(toStyles(qualifying.filter(r => (r.gender || []).includes(g)), brands), g) }));
       if (sides.every(x => x.styles.length >= MIN_STYLES)) {
         for (const x of sides) plans.push({ ...base, gender: x.word, slug: `${base.slug}-for-${x.word}`, label: `${base.label} for ${x.word}`, styles: x.styles });
       }
@@ -534,7 +544,8 @@ ${body}
 `;
 }
 
-function fiberPage(spec, related, updated) {
+/** One fiber page. A gendered page (spec.gender) has no Women / Men chips: its URL already chose. Pure; tested. */
+export function fiberPage(spec, related, updated) {
   const styles = spec.styles;
   const shown = styles.slice(0, MAX_CARDS);
   const brandCount = new Set(styles.map(s => s.brand)).size;
@@ -544,7 +555,7 @@ function fiberPage(spec, related, updated) {
   const lead = `<p class="page-lead">Every piece below is ${esc(`100% ${spec.fiber}`)} by the brand's own fabric listing — no blends, no elastane. ${plural(styles.length, 'style')} from ${plural(brandCount, 'brand')}, in stock as of ${esc(updated)}.</p>`;
   const why = spec.why || `Plenty of ${spec.fiber} ${spec.noun} are really ${spec.fiber} blends, or add elastane for stretch. naturalonly reads the fabric content of every listing and keeps only the ones that are ${spec.fiber} through and through.`;
   const body = `    <section class="grid-section">
-      ${chips(shown)}
+      ${spec.gender ? '' : chips(shown)}
       <ul class="grid">
 ${shown.map(s => card(s)).join('\n')}
       </ul>

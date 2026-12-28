@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll, catalogPageQuery, liveCountPageQuery,
-  adsPage, countLine, countFigures, fillCounts, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
+  adsPage, countLine, countFigures, fillCounts, fiberPage, ownGenderFirst, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
   appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION,
   ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS } from './build-site.mjs';
 import { readFileSync } from 'node:fs';
@@ -159,6 +159,30 @@ await testAsync('readAll does not retry other errors', async () => {
   let n = 0;
   await assert.rejects(readAll(async () => { n++; throw new Error('Supabase products: 401 {"message":"Invalid API key"}'); }, quiet), /401/);
   assert.equal(n, 1);
+});
+
+// ── gendered fiber pages ─────────────────────────────────────────────────────
+
+const style = (name, g, colors = 1) => ({ brand: 'B', name, purity: { kind: 'single', fiber: 'linen' }, material: '100% linen',
+  min: 50, max: 50, colors, g, image: 'https://cdn.example/x.jpg', href: 'https://brand.example/p', published: '2026-12-01' });
+
+test('a gendered page lists that gender\'s own styles first, then unisex, each in its existing order', () => {
+  const styles = [style('Robe A', ['W', 'M'], 13), style('Robe B', ['W', 'M'], 11), style('Set 1', ['M'], 2), style('Set 2', ['M'], 1)];
+  assert.deepEqual(ownGenderFirst(styles, 'M').map(s => s.name), ['Set 1', 'Set 2', 'Robe A', 'Robe B']);
+  assert.deepEqual(ownGenderFirst(styles, 'W').map(s => s.name), ['Robe A', 'Robe B', 'Set 1', 'Set 2'], 'nothing W-only: order unchanged');
+  const src = readFileSync(new URL('./build-site.mjs', import.meta.url), 'utf8');
+  assert.match(src, /styles: ownGenderFirst\(toStyles\(qualifying\.filter\(r => \(r\.gender \|\| \[\]\)\.includes\(g\)\), brands\), g\)/, 'planFiberPages orders each side');
+});
+
+test('a gendered page has no chips; the plain page keeps All / Women / Men', () => {
+  const styles = [style('Set 1', ['M']), style('Robe A', ['W', 'M']), style('Dress', ['W'])];
+  const spec = { slug: '100-percent-linen-pajamas', label: '100% linen pajamas', fiber: 'linen', noun: 'pajamas', styles };
+  const plain = fiberPage(spec, [], 'December 27, 2026').html;
+  assert.match(plain, /<div class="chips" role="group"/);
+  assert.match(plain, /data-f="" aria-pressed="true">All</);
+  const men = fiberPage({ ...spec, slug: `${spec.slug}-for-men`, label: `${spec.label} for men`, gender: 'men' }, [], 'December 27, 2026').html;
+  assert.doesNotMatch(men, /class="chips"|class="chip"/);
+  assert.ok(men.indexOf('Set 1') < men.indexOf('Robe A'));
 });
 
 // ── /app ─────────────────────────────────────────────────────────────────────
