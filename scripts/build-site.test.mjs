@@ -262,6 +262,23 @@ test('index.html: the Kitchen section after Home textiles, its searches, and the
     'Plastic, silicone or melamine touching food (lids, handles, utensils)', 'Composite boards', 'Varnished or lacquered wood']) assert.ok(promise.includes(`<li>${w}</li>`), w);
 });
 
+test('index.html: the Kitchen section has its phone in the right column, alt text read (no aria-hidden), 620x1348 WebP like Home', () => {
+  const src = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sec = src.slice(src.indexOf('<section id="kitchen">'), src.indexOf('<section id="deals">'));
+  assert.match(sec, /<div class="wrap split">/);
+  assert.doesNotMatch(sec, /split rev|aria-hidden/);
+  assert.match(sec, /<div class="visual">\n\s*<div class="phone" data-depth="16"><img src="img\/screens\/kitchen\.webp" alt="The naturalonly app: kitchen results" width="620" height="1348" loading="lazy"><\/div>\n\s*<\/div>\n\s*<\/div>\n<\/section>/);
+  assert.ok(sec.indexOf('class="visual"') > sec.indexOf('Search kitchen in the app'), 'the phone comes after the text: the right column');
+  const size = (f) => { const b = readFileSync(new URL(`../img/screens/${f}`, import.meta.url));
+    assert.equal(b.toString('ascii', 0, 4) + b.toString('ascii', 8, 12), 'RIFFWEBP', `${f} is WebP`);
+    const kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    throw new Error(`${f}: ${kind}`); };
+  assert.deepEqual(size('kitchen.webp'), [620, 1348]);
+  assert.deepEqual(size('kitchen.webp'), size('home.webp'), 'same size as the Home textiles phone');
+});
+
 test('terms.html: the scope names clothing, home textiles and kitchenware, and kitchenware is not called a fiber', () => {
   const terms = readFileSync(new URL('../terms.html', import.meta.url), 'utf8');
   assert.ok(terms.includes('a curated search engine for clothing and home textiles made from 100% natural fibers, and kitchenware made from natural materials.'));
