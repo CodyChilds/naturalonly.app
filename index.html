@@ -118,6 +118,15 @@ section.alt{background:var(--surface)}
 .card.out h3::before{content:"✕ ";color:var(--error)}
 .note{font-size:.95rem;color:var(--chocPale);margin-top:1rem}
 @media (max-width:820px){.promise .cols{grid-template-columns:1fr}}
+.searches{display:flex;flex-wrap:wrap;gap:10px;margin:1.4rem 0 1.6rem}
+.searches a{background:var(--surface);color:var(--choc);border-radius:22px;padding:.6rem 1.05rem;font-weight:500;font-size:.95rem;text-decoration:none}
+.searches a::before{content:"⌕ ";opacity:.7}
+.card.kitchen{margin-top:20px}
+.kcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.kcols h4{margin:.6rem 0 0;font-size:1rem}
+.kcols .in h4::before{content:"✓ ";color:var(--sageDeep)}
+.kcols .out h4::before{content:"✕ ";color:var(--error)}
+@media (max-width:820px){.kcols{grid-template-columns:1fr}}
 
 /* browse */
 details{background:var(--white);border-radius:16px;box-shadow:var(--shadowSoft);margin:12px 0;overflow:hidden}
@@ -167,6 +176,7 @@ footer a{color:var(--chocLight);text-decoration:none;margin-right:1.2rem}
     <ul>
       <li><a href="#how">How it works</a></li>
       <li><a href="#home">Home textiles</a></li>
+      <li><a href="#kitchen">Kitchen</a></li>
       <li><a href="#deals">Deals</a></li>
       <li><a href="#browse">Browse</a></li>
       <li><a href="#brands">Brands</a></li>
@@ -247,6 +257,24 @@ footer a{color:var(--chocLight);text-decoration:none;margin-right:1.2rem}
   </div>
 </section>
 
+<section id="kitchen">
+  <div class="wrap">
+    <div class="eyebrow">Kitchen</div>
+    <h2>Kitchen, without the coating</h2>
+    <p class="lead" style="max-width:44rem">Cookware, bakeware and utensils in natural materials — cast iron, carbon steel, stainless, enamel, glass, ceramic and wood. No nonstick coatings, no PFAS, no plastic touching your food. Every product is checked the same way our clothing is: we read what it's made of before it's shown.</p>
+    <p>{{LIVE_KITCHEN}} kitchen products from Lodge, Smithey, Field Company and Teakhaus, with more brands arriving weekly.</p>
+    <div class="searches" role="group" aria-label="Kitchen searches">
+      <a href="https://go.naturalonly.app/app?q=skillet" data-search>Skillets</a>
+      <a href="https://go.naturalonly.app/app?q=dutch%20oven" data-search>Dutch ovens</a>
+      <a href="https://go.naturalonly.app/app?q=baking%20dish" data-search>Baking</a>
+      <a href="https://go.naturalonly.app/app?q=cutting%20board" data-search>Cutting boards</a>
+      <a href="https://go.naturalonly.app/app?q=utensil" data-search>Utensils</a>
+      <a href="https://go.naturalonly.app/app?q=cookware%20set" data-search>Sets</a>
+    </div>
+    <a class="btn ghost" href="https://go.naturalonly.app/app?q=cookware" data-search>Search kitchen in the app →</a>
+  </div>
+</section>
+
 <section id="deals">
   <div class="wrap split">
     <div>
@@ -271,6 +299,7 @@ footer a{color:var(--chocLight);text-decoration:none;margin-right:1.2rem}
       <div class="card out reveal"><h3>Out</h3><ul><li>Polyester, nylon, acrylic, spandex-heavy blends</li><li>Rayon, viscose, modal, lyocell, bamboo viscose</li><li>Unlabelled or vague compositions</li><li>Filled goods we can't read inside</li></ul></div>
     </div>
     <p class="note">Trims (buttons, zips, thread) aren't counted. Each part of a product is judged on its own — a 100% cotton shirt with a polyester-lined collar is out.</p>
+    <div class="card kitchen reveal"><h3>Kitchen</h3><div class="kcols"><div class="in"><h4>In</h4><ul><li>Cast iron</li><li>Carbon steel</li><li>Stainless steel</li><li>Enamel</li><li>Glass</li><li>Lead-free ceramic</li><li>Wood</li><li>Bamboo</li></ul></div><div class="out"><h4>Out</h4><ul><li>Nonstick and PFAS coatings</li><li>Plastic, silicone or melamine touching food (lids, handles, utensils)</li><li>Composite boards</li><li>Varnished or lacquered wood</li></ul></div></div></div>
   </div>
 </section>
 

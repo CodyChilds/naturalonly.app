@@ -362,17 +362,17 @@ export function catalogPageQuery(size, after) {
 }
 
 /**
- * One page of every live row, all departments (apparel, home, kitchen): id and
- * brand only, for the site-wide counts (readLiveCounts). Pure; tested.
+ * One page of every live row, all departments (apparel, home, kitchen): id,
+ * brand and department only, for the site-wide counts (readLiveCounts). Pure; tested.
  */
 export function liveCountPageQuery(size, after) {
-  return `products?select=id,brand&is_active=eq.true${after ? `&id=gt.${after}` : ''}&order=id&limit=${size}`;
+  return `products?select=id,brand,department&is_active=eq.true${after ? `&id=gt.${after}` : ''}&order=id&limit=${size}`;
 }
 
 async function readLiveCounts(key) {
   const rows = await readAll((size, after) => rest(liveCountPageQuery(size, after), key));
   if (rows.length < MIN_LIVE_ROWS) throw new Error(`only ${rows.length} live rows counted (expected ≥ ${MIN_LIVE_ROWS}) — refusing to build`);
-  return { pieces: rows.length, brands: new Set(rows.map(r => r.brand)).size };
+  return { pieces: rows.length, brands: new Set(rows.map(r => r.brand)).size, kitchen: rows.filter(r => r.department === 'kitchen').length };
 }
 
 async function readCatalog(key) {
@@ -669,15 +669,26 @@ export function countLine(pieces, brands) {
 }
 
 /**
- * index.html's counts: {{LIVE_PRODUCTS}} and {{LIVE_BRANDS}} become the same
- * figures as /app (countFigures). Throws when the page carries neither, or
- * when a token is left over. Pure; tested.
+ * The live kitchen count, rounded down to the 25 ("475+"), so the claim stays
+ * true until the next build. Under 25, exact. Pure; tested.
  */
-export const COUNT_TOKENS = { pieces: '{{LIVE_PRODUCTS}}', brands: '{{LIVE_BRANDS}}' };
-export function fillCounts(html, pieces, brands) {
+export function kitchenFigure(n) {
+  return n >= 25 ? `${(Math.floor(n / 25) * 25).toLocaleString('en-US')}+` : String(n);
+}
+
+/**
+ * index.html's counts: {{LIVE_PRODUCTS}} and {{LIVE_BRANDS}} become the same
+ * figures as /app (countFigures), {{LIVE_KITCHEN}} the kitchen figure
+ * (kitchenFigure). Throws when the page carries neither of the first two, when
+ * it carries {{LIVE_KITCHEN}} with no kitchen count, or when a token is left over. Pure; tested.
+ */
+export const COUNT_TOKENS = { pieces: '{{LIVE_PRODUCTS}}', brands: '{{LIVE_BRANDS}}', kitchen: '{{LIVE_KITCHEN}}' };
+export function fillCounts(html, pieces, brands, kitchen) {
   if (!html.includes(COUNT_TOKENS.pieces) || !html.includes(COUNT_TOKENS.brands)) throw new Error('index.html must carry {{LIVE_PRODUCTS}} and {{LIVE_BRANDS}}');
+  if (html.includes(COUNT_TOKENS.kitchen) && !Number.isFinite(kitchen)) throw new Error('index.html carries {{LIVE_KITCHEN}} but no kitchen count was read');
   const f = countFigures(pieces, brands);
-  const out = html.split(COUNT_TOKENS.pieces).join(f.pieces).split(COUNT_TOKENS.brands).join(f.brands);
+  let out = html.split(COUNT_TOKENS.pieces).join(f.pieces).split(COUNT_TOKENS.brands).join(f.brands);
+  if (Number.isFinite(kitchen)) out = out.split(COUNT_TOKENS.kitchen).join(kitchenFigure(kitchen));
   if (/\{\{LIVE_[A-Z]+\}\}/.test(out)) throw new Error('index.html has an unknown {{LIVE_…}} token');
   return out;
 }
@@ -906,7 +917,7 @@ async function main() {
   for (const d of STATIC_DIRS) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(out, d), { recursive: true });
   // index.html gets the same pixel as the generated pages, from this one copy.
   if (!source.includes(PIXEL_MARKER) || !source.includes('</body>')) throw new Error('index.html is missing the pixel marker comment or </body>');
-  writeHtml(path.join(out, 'index.html'), fillCounts(source, live.pieces, live.brands).replace(BROWSE_MARKER, () => browseFibersHtml(pages)).replace(BRANDS_MARKER, () => browseBrandsHtml(pages))
+  writeHtml(path.join(out, 'index.html'), fillCounts(source, live.pieces, live.brands, live.kitchen).replace(BROWSE_MARKER, () => browseFibersHtml(pages)).replace(BRANDS_MARKER, () => browseBrandsHtml(pages))
     .replace(PIXEL_MARKER, PIXEL_HEAD).replace('</body>', `  ${PIXEL_EVENTS}\n</body>`));
   for (const p of pages) {
     fs.mkdirSync(path.join(out, p.slug), { recursive: true });

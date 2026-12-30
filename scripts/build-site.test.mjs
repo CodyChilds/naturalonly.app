@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll, catalogPageQuery, liveCountPageQuery,
-  adsPage, countLine, countFigures, fillCounts, fiberPage, ownGenderFirst, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
+  adsPage, countLine, countFigures, fillCounts, kitchenFigure, fiberPage, ownGenderFirst, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
   appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION,
   ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS } from './build-site.mjs';
 import { readFileSync } from 'node:fs';
@@ -205,9 +205,9 @@ test('count line: pieces rounded down to the thousand, brands down to the ten, n
 });
 
 test('one count for the whole site: every live row, all departments (not the apparel-only catalog read)', () => {
-  assert.equal(liveCountPageQuery(1000), 'products?select=id,brand&is_active=eq.true&order=id&limit=1000');
-  assert.equal(liveCountPageQuery(500, 'abc'), 'products?select=id,brand&is_active=eq.true&id=gt.abc&order=id&limit=500');
-  assert.doesNotMatch(liveCountPageQuery(1000), /department/);
+  assert.equal(liveCountPageQuery(1000), 'products?select=id,brand,department&is_active=eq.true&order=id&limit=1000');
+  assert.equal(liveCountPageQuery(500, 'abc'), 'products?select=id,brand,department&is_active=eq.true&id=gt.abc&order=id&limit=500');
+  assert.doesNotMatch(liveCountPageQuery(1000), /department=eq/, 'department is read, not filtered on');
   assert.match(catalogPageQuery(1000), /department=eq\.apparel/, 'the fiber and brand pages stay apparel only');
 });
 
@@ -216,7 +216,8 @@ test('index.html: every count is a token, filled with the /app figures', () => {
   assert.doesNotMatch(src, /\d{1,3},\d{3}\+|\b\d+\+? brands\b|<b>\d+<\/b><span>brands/, 'no hand-written count left');
   assert.equal(src.split('{{LIVE_PRODUCTS}}').length - 1, 4);
   assert.equal(src.split('{{LIVE_BRANDS}}').length - 1, 5);
-  const out = fillCounts(src, 44_263, 81);
+  const out = fillCounts(src, 44_263, 81, 475);
+  assert.ok(out.includes('<p>475+ kitchen products from Lodge, Smithey, Field Company and Teakhaus'));
   assert.doesNotMatch(out, /\{\{LIVE_/);
   assert.ok(out.includes('100% natural fibers, and kitchen gear with no nonstick coatings. 44,000+ products from 80+ brands, every label read for you.'));
   assert.ok(out.includes('Search 80+ brands and 44,000+ products in natural fibers'));
@@ -226,6 +227,45 @@ test('index.html: every count is a token, filled with the /app figures', () => {
   assert.ok(out.includes('44,000+ products from 80+ brands are listed today'));
   assert.throws(() => fillCounts('<p>no tokens</p>', 1, 1), /must carry/);
   assert.throws(() => fillCounts('{{LIVE_PRODUCTS}} {{LIVE_BRANDS}} {{LIVE_TYPO}}', 1, 1), /unknown/);
+});
+
+test('{{LIVE_KITCHEN}}: the live kitchen count rounded down to the 25, with a +; exact under 25', () => {
+  assert.equal(kitchenFigure(475), '475+');
+  assert.equal(kitchenFigure(499), '475+');
+  assert.equal(kitchenFigure(500), '500+');
+  assert.equal(kitchenFigure(1_210), '1,200+');
+  assert.equal(kitchenFigure(25), '25+');
+  assert.equal(kitchenFigure(24), '24');
+  assert.equal(kitchenFigure(0), '0');
+  const page = '{{LIVE_PRODUCTS}} {{LIVE_BRANDS}} {{LIVE_KITCHEN}}';
+  assert.equal(fillCounts(page, 45_592, 81, 475), '45,000+ 80+ 475+');
+  assert.throws(() => fillCounts(page, 45_592, 81), /no kitchen count/);
+  assert.equal(fillCounts('{{LIVE_PRODUCTS}} {{LIVE_BRANDS}}', 45_592, 81), '45,000+ 80+', 'a page without the token needs no kitchen count');
+});
+
+test('index.html: the Kitchen section after Home textiles, its searches, and the kitchen rule card', () => {
+  const src = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(src.split('{{LIVE_KITCHEN}}').length - 1, 1);
+  const home = src.indexOf('<section id="home"'), kitchen = src.indexOf('<section id="kitchen">'), deals = src.indexOf('<section id="deals">');
+  assert.ok(home > 0 && home < kitchen && kitchen < deals, 'Home textiles, then Kitchen, then Deals');
+  const sec = src.slice(kitchen, deals);
+  assert.match(sec, /<h2>Kitchen, without the coating<\/h2>/);
+  assert.ok(sec.includes('{{LIVE_KITCHEN}} kitchen products from Lodge, Smithey, Field Company and Teakhaus, with more brands arriving weekly.'));
+  const links = [...sec.matchAll(/<a (?:class="[^"]*" )?href="([^"]+)" data-search>([^<]+)<\/a>/g)].map(m => [m[2], m[1]]);
+  assert.deepEqual(links, [['Skillets', appSearchLink('skillet')], ['Dutch ovens', appSearchLink('dutch oven')], ['Baking', appSearchLink('baking dish')],
+    ['Cutting boards', appSearchLink('cutting board')], ['Utensils', appSearchLink('utensil')], ['Sets', appSearchLink('cookware set')],
+    ['Search kitchen in the app →', appSearchLink('cookware')]]);
+  assert.match(src, /<li><a href="#home">Home textiles<\/a><\/li>\n\s*<li><a href="#kitchen">Kitchen<\/a><\/li>/);
+  const promise = src.slice(src.indexOf('<section id="promise"'), src.indexOf('<section id="browse">'));
+  assert.match(promise, /<div class="card kitchen reveal"><h3>Kitchen<\/h3>/);
+  for (const w of ['Cast iron', 'Carbon steel', 'Stainless steel', 'Enamel', 'Glass', 'Lead-free ceramic', 'Wood', 'Bamboo', 'Nonstick and PFAS coatings',
+    'Plastic, silicone or melamine touching food (lids, handles, utensils)', 'Composite boards', 'Varnished or lacquered wood']) assert.ok(promise.includes(`<li>${w}</li>`), w);
+});
+
+test('terms.html: the scope names clothing, home textiles and kitchenware, and kitchenware is not called a fiber', () => {
+  const terms = readFileSync(new URL('../terms.html', import.meta.url), 'utf8');
+  assert.ok(terms.includes('a curated search engine for clothing and home textiles made from 100% natural fibers, and kitchenware made from natural materials.'));
+  assert.doesNotMatch(terms, /natural fiber (clothing|kitchenware)/);
 });
 
 test('app search links are the go. host\'s /app?q=, query encoded (a different host: same-domain universal links stay in Safari)', () => {
