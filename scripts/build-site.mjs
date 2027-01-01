@@ -796,6 +796,7 @@ export const GO_LINKS = {
   meta: campaignUrl('meta-cotton-jan'),
   family: campaignUrl('family'),
   ig: campaignUrl('ig-bio'),
+  promoters: campaignUrl('promoters'),
 };
 export const GO_OG_TITLE = 'naturalonly – free on iOS';
 export const GO_OG_DESCRIPTION = 'A search engine for clothing, home and kitchen made from natural fibers.';
