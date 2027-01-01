@@ -133,7 +133,7 @@ function writeHtml(file, html) {
 
 /** The one HTML written without Tag Manager: a /go redirect, gone before tags would load. */
 function writeRedirect(file, html) {
-  if (!html.includes('http-equiv="refresh"')) throw new Error(`${file} is not a redirect page`);
+  if (!html.includes('location.replace(')) throw new Error(`${file} is not a redirect page`);
   fs.writeFileSync(file, html);
 }
 
@@ -783,8 +783,10 @@ ${grid}
 // Each name is a short link for one ad or channel that sends the visitor
 // straight to the App Store with that campaign's token (pt = provider, ct =
 // campaign), so App Store Connect credits the install. To add one, add a line.
-// The page is a meta refresh plus location.replace (Back skips it), noindex,
-// and carries no tags or pixel: it is gone before they would load.
+// The page is location.replace in the head (Back skips it) and a button link,
+// noindex, with no tags or pixel: it is gone before they would load. No meta
+// refresh: Meta's link crawler follows one (not JS) and then classed the ad's
+// destination as an App Store URL (1/1). It reads the Open Graph tags instead.
 
 export const GO_SLUG = 'go';
 const GO_PROVIDER = '129096176';
@@ -794,28 +796,43 @@ export const GO_LINKS = {
   meta: campaignUrl('meta-cotton-jan'),
   family: campaignUrl('family'),
 };
+export const GO_OG_TITLE = 'naturalonly – free on iOS';
+export const GO_OG_DESCRIPTION = 'A search engine for clothing, home and kitchen made from natural fibers.';
 
 export function goPage(name, to) {
   if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`/go/${name}: names are lower-case letters, digits and hyphens`);
   const u = new URL(to);
   if (u.protocol !== 'https:' || u.host !== 'apps.apple.com') throw new Error(`/go/${name}: only App Store links, got ${to}`);
   const href = esc(to);
+  const slug = `${GO_SLUG}/${name}`;
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="refresh" content="0; url=${href}">
-  <title>naturalonly</title>
+  <title>${esc(GO_OG_TITLE)}</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="naturalonly">
+  <meta property="og:title" content="${esc(GO_OG_TITLE)}">
+  <meta property="og:description" content="${esc(GO_OG_DESCRIPTION)}">
+  <meta property="og:url" content="${SITE}/${slug}/">
+  <meta property="og:image" content="${SITE}/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <script>location.replace(${JSON.stringify(to).replace(/</g, '\\u003c')});</script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; align-items: center; justify-content: center; padding: 0 16px; background: #F7F4EF; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; }
+    a { background: #6B3F2A; color: #F7F4EF; border-radius: 12px; padding: 16px 40px; font-size: 16px; font-weight: 500; text-decoration: none; text-align: center; }
+  </style>
 </head>
 <body>
-  <p><a href="${href}">Get naturalonly on the App Store</a></p>
+  <a href="${href}">Get naturalonly on the App Store</a>
 </body>
 </html>
 `;
-  return { slug: `${GO_SLUG}/${name}`, html };
+  return { slug, html };
 }
 
 // ── apple-app-site-association: app 1.0.7 universal links ───────────────────

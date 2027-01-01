@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll, catalogPageQuery, liveCountPageQuery,
   adsPage, countLine, countFigures, fillCounts, kitchenFigure, fiberPage, ownGenderFirst, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
   appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION,
-  ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS, GO_LINKS, GO_SLUG, goPage } from './build-site.mjs';
+  ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS, GO_LINKS, GO_SLUG, goPage, GO_OG_TITLE, GO_OG_DESCRIPTION } from './build-site.mjs';
 import { readFileSync } from 'node:fs';
 
 let passed = 0, failed = 0;
@@ -583,17 +583,35 @@ test('/go/meta and /go/family: App Store campaign links with provider 129096176 
   assert.equal(new Set(cts).size, cts.length, 'every /go link has its own campaign token');
 });
 
-test('/go page: instant redirect by meta refresh and location.replace, noindex, no tags or pixel', () => {
+test('/go page: JS redirect only (no meta refresh, which Meta\'s crawler follows), noindex, no tags or pixel', () => {
   for (const [name, to] of Object.entries(GO_LINKS)) {
     const { slug, html } = goPage(name, to);
     assert.equal(slug, `${GO_SLUG}/${name}`);
     const amp = to.replace(/&/g, '&amp;');
-    assert.ok(html.includes(`<meta http-equiv="refresh" content="0; url=${amp}">`), 'meta refresh to the store, 0 s');
+    assert.doesNotMatch(html, /http-equiv/i, 'no meta refresh');
     assert.ok(html.includes(`location.replace(${JSON.stringify(to)})`), 'JS redirect, replace (Back skips the page)');
-    assert.ok(html.includes(`<a href="${amp}">`), 'a plain link if both are blocked');
-    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
     assert.ok(html.indexOf('location.replace') < html.indexOf('</head>'), 'redirect runs in the head');
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
     assert.ok(!html.includes(GTM_ID) && !html.includes('oaiq') && !html.includes('gtag'), 'no Tag Manager, Google tag or pixel');
+    // the fallback: one centred button link in the site's colours
+    assert.ok(html.includes(`<a href="${amp}">Get naturalonly on the App Store</a>`));
+    assert.match(html, /body \{ display: flex; align-items: center; justify-content: center;/);
+    assert.match(html, /a \{ background: #6B3F2A; color: #F7F4EF; border-radius: 12px;/);
+  }
+});
+
+test('/go page: Open Graph tags for link crawlers, og:url the page\'s own URL, the home page\'s og image', () => {
+  assert.equal(GO_OG_TITLE, 'naturalonly – free on iOS');
+  assert.equal(GO_OG_DESCRIPTION, 'A search engine for clothing, home and kitchen made from natural fibers.');
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const homeImage = /<meta property="og:image" content="([^"]+)">/.exec(home)[1];
+  for (const [name, to] of Object.entries(GO_LINKS)) {
+    const { html } = goPage(name, to);
+    assert.ok(html.includes(`<meta property="og:title" content="naturalonly – free on iOS">`));
+    assert.ok(html.includes(`<meta property="og:description" content="${GO_OG_DESCRIPTION}">`));
+    assert.ok(html.includes(`<meta property="og:url" content="https://naturalonly.app/go/${name}/">`));
+    assert.ok(html.includes(`<meta property="og:image" content="${homeImage}">`));
+    assert.ok(!/og:url" content="https:\/\/apps\.apple/.test(html), 'og:url is never the store');
   }
 });
 
