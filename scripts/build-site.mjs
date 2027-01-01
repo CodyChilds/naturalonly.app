@@ -23,6 +23,7 @@
  * noindex and left out of the sitemap.
  *
  * /app/ is the paid-ads landing page (adsPage): noindex, not in the sitemap.
+ * /go/<name>/ are App Store campaign redirects (GO_LINKS): noindex, not in the sitemap.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -128,6 +129,12 @@ export function withGtm(html) {
 /** Every HTML file the build writes goes through here. */
 function writeHtml(file, html) {
   fs.writeFileSync(file, withGtm(html));
+}
+
+/** The one HTML written without Tag Manager: a /go redirect, gone before tags would load. */
+function writeRedirect(file, html) {
+  if (!html.includes('http-equiv="refresh"')) throw new Error(`${file} is not a redirect page`);
+  fs.writeFileSync(file, html);
 }
 
 // ── purity ───────────────────────────────────────────────────────────────────
@@ -772,6 +779,45 @@ ${grid}
   return { slug: ADS_SLUG, html };
 }
 
+// ── /go/<name>: ad-link redirects (1/1/2027) ─────────────────────────────────
+// Each name is a short link for one ad or channel that sends the visitor
+// straight to the App Store with that campaign's token (pt = provider, ct =
+// campaign), so App Store Connect credits the install. To add one, add a line.
+// The page is a meta refresh plus location.replace (Back skips it), noindex,
+// and carries no tags or pixel: it is gone before they would load.
+
+export const GO_SLUG = 'go';
+const GO_PROVIDER = '129096176';
+const GO_STORE = 'https://apps.apple.com/us/app/naturalonly/id6788215014';
+const campaignUrl = ct => `${GO_STORE}?pt=${GO_PROVIDER}&ct=${encodeURIComponent(ct)}&mt=8`;
+export const GO_LINKS = {
+  meta: campaignUrl('meta-cotton-jan'),
+  family: campaignUrl('family'),
+};
+
+export function goPage(name, to) {
+  if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`/go/${name}: names are lower-case letters, digits and hyphens`);
+  const u = new URL(to);
+  if (u.protocol !== 'https:' || u.host !== 'apps.apple.com') throw new Error(`/go/${name}: only App Store links, got ${to}`);
+  const href = esc(to);
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="refresh" content="0; url=${href}">
+  <title>naturalonly</title>
+  <script>location.replace(${JSON.stringify(to).replace(/</g, '\\u003c')});</script>
+</head>
+<body>
+  <p><a href="${href}">Get naturalonly on the App Store</a></p>
+</body>
+</html>
+`;
+  return { slug: `${GO_SLUG}/${name}`, html };
+}
+
 // ── apple-app-site-association: app 1.0.7 universal links ───────────────────
 // Lets naturalonly.app/app?q=… open the app's search when it is installed
 // (the app claims applinks:naturalonly.app; its app/+native-intent.tsx routes
@@ -890,7 +936,8 @@ async function main() {
     ...brandNames.map(name => brandPage(name, byBrand.get(name), brands, blurbs,
       fiberBases.filter(p => brandFacts.get(name).fibers.has(p.fiber)).slice(0, 12).map(link), updated)),
   ];
-  const slugs = [ADS_SLUG, ...pages.map(p => p.slug)];
+  const goPages = Object.entries(GO_LINKS).map(([name, to]) => goPage(name, to));
+  const slugs = [ADS_SLUG, GO_SLUG, ...pages.map(p => p.slug)];
   const clash = slugs.find((x, i) => slugs.indexOf(x) !== i);
   if (clash) throw new Error(`two pages share the URL /${clash}/`);
 
@@ -926,6 +973,11 @@ async function main() {
   const ads = adsPage({ pieces: live.pieces, brands: live.brands, grid: fiberGridHtml(pages), updated });
   fs.mkdirSync(path.join(out, ads.slug), { recursive: true });
   writeHtml(path.join(out, ads.slug, 'index.html'), ads.html);
+  // /go/<name>: writeRedirect, no Tag Manager (writeHtml would add it); not in the sitemap.
+  for (const g of goPages) {
+    fs.mkdirSync(path.join(out, g.slug), { recursive: true });
+    writeRedirect(path.join(out, g.slug, 'index.html'), g.html);
+  }
   fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap(pages, now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })));
   // No extension, as Apple requires; Pages serves it over HTTPS without a redirect.
   fs.mkdirSync(path.join(out, path.dirname(AASA_PATH)), { recursive: true });

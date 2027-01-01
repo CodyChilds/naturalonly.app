@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { purity, baseName, slugify, resolveAffiliateUrl, sizedImage, readAll, catalogPageQuery, liveCountPageQuery,
   adsPage, countLine, countFigures, fillCounts, kitchenFigure, fiberPage, ownGenderFirst, appSearchLink, fiberGridHtml, browseFibersHtml, browseBrandsHtml, sitemap, ADS_SEARCHES, PIXEL_EVENTS, PIXEL_HEAD, brandOpener,
   appleAppSiteAssociation, AASA_PATH, GTM_ID, GTM_HEAD, GTM_BODY, withGtm, GOOGLE_ADS_ID, GTAG_HEAD, WAITLIST_CONVERSION,
-  ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS } from './build-site.mjs';
+  ATTRIBUTION_HEAD, ATTRIBUTION_FIELDS, GO_LINKS, GO_SLUG, goPage } from './build-site.mjs';
 import { readFileSync } from 'node:fs';
 
 let passed = 0, failed = 0;
@@ -485,6 +485,9 @@ test('GTM: every HTML file the build writes goes through writeHtml', () => {
   const main = src.slice(src.indexOf('fs.rmSync(out'));
   assert.equal((main.match(/writeHtml\(/g) || []).length, 4, 'static pages, index, generated pages, /app');
   assert.doesNotMatch(main, /writeFileSync\([^)]*'index\.html'/, 'no HTML written around it');
+  // the one exception: /go redirects, through writeRedirect only
+  assert.equal((main.match(/writeRedirect\(/g) || []).length, 1, 'writeRedirect is used once, for the /go pages');
+  assert.match(main, /for \(const g of goPages\) \{[\s\S]*?writeRedirect\(path\.join\(out, g\.slug, 'index\.html'\), g\.html\);/);
   assert.match(main, /if \(f\.endsWith\('\.html'\)\)/);
   for (const f of ['index.html', 'privacy.html', 'terms.html', 'confirmed.html']) {
     const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -571,6 +574,42 @@ test('AASA is written at the path Apple fetches, no extension, as JSON', () => {
   assert.equal(AASA_PATH, '.well-known/apple-app-site-association');
   const src = readFileSync(new URL('./build-site.mjs', import.meta.url), 'utf8');
   assert.match(src, /fs\.writeFileSync\(path\.join\(out, AASA_PATH\), JSON\.stringify\(appleAppSiteAssociation\(\), null, 2\)/);
+});
+
+test('/go/meta and /go/family: App Store campaign links with provider 129096176 and their own ct', () => {
+  assert.equal(GO_LINKS.meta, 'https://apps.apple.com/us/app/naturalonly/id6788215014?pt=129096176&ct=meta-cotton-jan&mt=8');
+  assert.equal(GO_LINKS.family, 'https://apps.apple.com/us/app/naturalonly/id6788215014?pt=129096176&ct=family&mt=8');
+  const cts = Object.values(GO_LINKS).map(u => new URL(u).searchParams.get('ct'));
+  assert.equal(new Set(cts).size, cts.length, 'every /go link has its own campaign token');
+});
+
+test('/go page: instant redirect by meta refresh and location.replace, noindex, no tags or pixel', () => {
+  for (const [name, to] of Object.entries(GO_LINKS)) {
+    const { slug, html } = goPage(name, to);
+    assert.equal(slug, `${GO_SLUG}/${name}`);
+    const amp = to.replace(/&/g, '&amp;');
+    assert.ok(html.includes(`<meta http-equiv="refresh" content="0; url=${amp}">`), 'meta refresh to the store, 0 s');
+    assert.ok(html.includes(`location.replace(${JSON.stringify(to)})`), 'JS redirect, replace (Back skips the page)');
+    assert.ok(html.includes(`<a href="${amp}">`), 'a plain link if both are blocked');
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+    assert.ok(html.indexOf('location.replace') < html.indexOf('</head>'), 'redirect runs in the head');
+    assert.ok(!html.includes(GTM_ID) && !html.includes('oaiq') && !html.includes('gtag'), 'no Tag Manager, Google tag or pixel');
+  }
+});
+
+test('/go page: names are slug-safe and targets are App Store links only', () => {
+  assert.throws(() => goPage('Meta', GO_LINKS.meta), /lower-case/);
+  assert.throws(() => goPage('a/b', GO_LINKS.meta), /lower-case/);
+  assert.throws(() => goPage('x', 'https://example.com/?ct=x'), /only App Store/);
+  assert.throws(() => goPage('x', 'http://apps.apple.com/app/id1'), /only App Store/);
+});
+
+test('/go pages are built, written without Tag Manager, kept out of the sitemap, and /go is a reserved slug', () => {
+  const src = readFileSync(new URL('./build-site.mjs', import.meta.url), 'utf8');
+  assert.match(src, /const goPages = Object\.entries\(GO_LINKS\)\.map\(\(\[name, to\]\) => goPage\(name, to\)\);/);
+  assert.match(src, /const slugs = \[ADS_SLUG, GO_SLUG, /);
+  assert.match(src, /writeRedirect\(path\.join\(out, g\.slug, 'index\.html'\), g\.html\);/);
+  assert.ok(!/sitemap\([^)]*goPages/.test(src));
 });
 
 for (const [name, fn] of asyncTests) {
