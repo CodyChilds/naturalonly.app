@@ -795,6 +795,7 @@ const campaignUrl = ct => `${GO_STORE}?pt=${GO_PROVIDER}&ct=${encodeURIComponent
 export const GO_LINKS = {
   meta: campaignUrl('meta-cotton-jan'),
   family: campaignUrl('family'),
+  ig: campaignUrl('ig-bio'),
 };
 export const GO_OG_TITLE = 'naturalonly – free on iOS';
 export const GO_OG_DESCRIPTION = 'A search engine for clothing, home and kitchen made from natural fibers.';

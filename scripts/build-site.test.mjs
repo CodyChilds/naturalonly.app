@@ -576,9 +576,10 @@ test('AASA is written at the path Apple fetches, no extension, as JSON', () => {
   assert.match(src, /fs\.writeFileSync\(path\.join\(out, AASA_PATH\), JSON\.stringify\(appleAppSiteAssociation\(\), null, 2\)/);
 });
 
-test('/go/meta and /go/family: App Store campaign links with provider 129096176 and their own ct', () => {
+test('/go/meta, /go/family and /go/ig: App Store campaign links with provider 129096176 and their own ct', () => {
   assert.equal(GO_LINKS.meta, 'https://apps.apple.com/us/app/naturalonly/id6788215014?pt=129096176&ct=meta-cotton-jan&mt=8');
   assert.equal(GO_LINKS.family, 'https://apps.apple.com/us/app/naturalonly/id6788215014?pt=129096176&ct=family&mt=8');
+  assert.equal(GO_LINKS.ig, 'https://apps.apple.com/us/app/naturalonly/id6788215014?pt=129096176&ct=ig-bio&mt=8');
   const cts = Object.values(GO_LINKS).map(u => new URL(u).searchParams.get('ct'));
   assert.equal(new Set(cts).size, cts.length, 'every /go link has its own campaign token');
 });
